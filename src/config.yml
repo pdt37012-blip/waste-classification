@@ -1,0 +1,35 @@
+paths:
+  raw_data_dir: "data/raw/dataset-resized"
+  processed_data_dir: "data/processed"
+  splits_dir: "data/splits"
+  model_dir: "models"
+  results_dir: "results"
+
+dataset:
+  classes:
+    - "cardboard"
+    - "glass"
+    - "metal"
+    - "paper"
+    - "plastic"
+    - "trash"
+  image_size: 256
+  validation_ratio: 0.30
+  test_ratio: 0.0
+  seed: 2826
+
+model:
+  # Chọn 1 trong 4 chế độ: "resnet18_scratch", "resnet18_frozen", "resnet18_fine_tune", "resnet18_smm"
+  name: "resnet18_smm"
+  num_classes: 6
+
+training:
+  epochs: 300
+  batch_size: 95
+  num_workers: 2
+  learning_rate: 0.01
+  fine_tune_learning_rate: 0.0001
+  momentum: 0.9
+  weight_decay: 0.0001
+  lr_decay_step: 90
+  lr_decay_factor: 0.1
