@@ -1,0 +1,80 @@
+# =====================================================================
+# 1. MÔI TRƯỜNG ẢO & HỆ ĐIỀU HÀNH
+# =====================================================================
+.venv/
+venv/
+env/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Hệ điều hành & IDE
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+*.exe
+
+# =====================================================================
+# 2. PYTHON CACHE & LOGS
+# =====================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# =====================================================================
+# 3. DỮ LIỆU (DATASET)
+# =====================================================================
+# Chặn toàn bộ ảnh gốc và dữ liệu xử lý nặng
+data/raw/
+data/processed/
+
+# Giữ lại các file phân chia train/val (train.txt, val.txt, split_meta.json)
+# Nếu bạn muốn lưu danh sách chia cố định lên Git thì KHÔNG ignore data/splits/
+
+# =====================================================================
+# 4. TRỌNG SỐ MÔ HÌNH (CHECKPOINTS / WEIGHTS)
+# =====================================================================
+# Chặn các file checkpoint nặng (>100MB Git sẽ chặn hoặc làm phình repo)
+*.pt
+*.pth
+*.pwf
+*.onnx
+*.bin
+*.tar.gz
+
+# Bỏ qua nội dung trong thư mục models nhưng giữ lại các file .gitkeep
+models/*
+!models/**/.gitkeep
+!models/.gitkeep
+
+# =====================================================================
+# 5. KẾT QUẢ SINH RA KHI TRAIN & EVALUATE (RESULTS)
+# =====================================================================
+# Bỏ qua ảnh và file log nặng, chỉ giữ lại khung thư mục
+results/gradcam/*
+results/confusion_matrix/*
+!results/**/.gitkeep
+!results/.gitkeep
+
+# =====================================================================
+# 6. FILE RÁC KHI BIÊN DỊCH BÁO CÁO LATEX (REPORT)
+# =====================================================================
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.toc
+report/*.synctex.gz
+report/*.fdb_latexmk
+report/*.fls

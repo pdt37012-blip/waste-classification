@@ -1,0 +1,14 @@
+{
+  "seed": 2826,
+  "validation_ratio": 0.3,
+  "test_ratio": 0.0,
+  "classes": [
+    "cardboard",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "trash"
+  ],
+  "total_samples": 2527
+}
