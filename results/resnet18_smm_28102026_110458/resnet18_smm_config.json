@@ -1,0 +1,32 @@
+{
+  "model": "resnet18_smm",
+  "run_name": "resnet18_smm_28102026_110458",
+  "total_parameters": 11212358,
+  "trainable_parameters": 11212358,
+  "dataset": {
+    "classes": [
+      "cardboard",
+      "glass",
+      "metal",
+      "paper",
+      "plastic",
+      "trash"
+    ],
+    "image_size": 256,
+    "validation_ratio": 0.3,
+    "test_ratio": 0.0,
+    "seed": 2826
+  },
+  "training": {
+    "epochs": 300,
+    "batch_size": 95,
+    "num_workers": 2,
+    "learning_rate": 0.01,
+    "fine_tune_learning_rate": 0.0001,
+    "momentum": 0.9,
+    "weight_decay": 0.0001,
+    "lr_decay_step": 90,
+    "lr_decay_factor": 0.1
+  },
+  "device": "cuda"
+}

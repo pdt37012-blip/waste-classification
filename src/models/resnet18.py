@@ -102,7 +102,7 @@ def build_resnet18(num_classes, pretrained, fine_tune) -> nn.Module:
 
 def build_resnet18_smm(num_classes, pretrained, reduction) -> nn.Module:
     if pretrained:
-        weights = ResNet18_Weights
+        weights = ResNet18_Weights.DEFAULT
     else: 
         weights = None
 

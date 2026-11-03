@@ -1,0 +1,11 @@
+{
+  "model": "resnet18_smm",
+  "run_name": "resnet18_smm_26102026_160206",
+  "epochs_completed": 300,
+  "best_validation_accuracy": 0.8827404479578392,
+  "best_accuracy_epoch": 176,
+  "best_validation_loss": 0.4535253603153706,
+  "best_loss_epoch": 101,
+  "total_training_time_minutes": 298.86410888000006,
+  "best_checkpoint": "D:\\Project\\Computer vision\\waste-classification\\models\\resnet18_smm_26102026_160206\\resnet18_smm_best_model.pt"
+}
