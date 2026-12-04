@@ -17,20 +17,11 @@
 
   const FALLBACK_MODELS = [
     {
-      id: "resnet18_smm",
-      name: "ResNet18 + SMM",
-      description:
-        "Tích hợp Self-Monitoring Module ở tầng Conv4_x tăng cường chú ý không gian và kênh.",
-      badge: "Khuyên dùng",
-      has_checkpoint: false,
-      mode: "mock",
-    },
-    {
       id: "resnet18_cbam",
       name: "ResNet18 + CBAM",
       description:
         "Kết hợp tuần tự Channel Attention và Spatial Attention tại tầng Conv4_x.",
-      badge: "Attention",
+      badge: "Tốt nhất",
       has_checkpoint: false,
       mode: "mock",
     },
@@ -40,6 +31,33 @@
       description:
         "Chú ý theo kênh siêu nhẹ dùng Conv1D thích ứng, không nén kênh giúp hạn chế overfit.",
       badge: "Siêu nhẹ",
+      has_checkpoint: false,
+      mode: "mock",
+    },
+    {
+      id: "resnet18_se",
+      name: "ResNet18 + SE-Block",
+      description:
+        "Squeeze-and-Excitation chú ý theo kênh chuẩn mực tại tầng Conv4_x.",
+      badge: "Attention",
+      has_checkpoint: false,
+      mode: "mock",
+    },
+    {
+      id: "resnet18_smm_layer4",
+      name: "ResNet18 + SMM (Layer 4)",
+      description:
+        "Di chuyển SMM sang tầng Conv5_x (8x8, 512 kênh), ma trận không gian gọn hơn 16 lần.",
+      badge: "SMM-L4",
+      has_checkpoint: false,
+      mode: "mock",
+    },
+    {
+      id: "resnet18_smm",
+      name: "ResNet18 + SMM",
+      description:
+        "Tích hợp Self-Monitoring Module ở tầng Conv4_x tăng cường chú ý không gian và kênh.",
+      badge: "SMM-L3",
       has_checkpoint: false,
       mode: "mock",
     },

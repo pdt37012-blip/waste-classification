@@ -1,4 +1,4 @@
-"""Khởi tạo mô hình ResNet18 cùng các cơ chế Attention (SMM, ECA-Net, CBAM) cho bài toán phân loại rác 6 lớp."""
+"""Khởi tạo mô hình ResNet18 cùng các cơ chế Attention (SMM, SMM-Layer4, SE-Block, ECA-Net, CBAM) cho bài toán phân loại rác 6 lớp."""
 
 import math
 import time
@@ -51,6 +51,29 @@ class SelfMonitoringModule(nn.Module):
         omega = self.cwb_fc(s).view(b, c, 1, 1)  # (B, C, 1, 1)
 
         return x * omega
+
+
+class SEModule(nn.Module):
+    """Squeeze-and-Excitation Block (SE-Net, Hu et al., CVPR 2018).
+
+    Squeeze bằng Global Average Pooling và Excitation bằng 2 lớp Conv 1x1
+    (nén kênh theo tỷ lệ reduction rồi khôi phục lại).
+    """
+
+    def __init__(self, in_channels: int, reduction: int = 16) -> None:
+        super().__init__()
+        hidden_channels = max(1, in_channels // reduction)
+        self.squeeze = nn.AdaptiveAvgPool2d(1)
+        self.excitation = nn.Sequential(
+            nn.Conv2d(in_channels, hidden_channels, kernel_size=1, bias=False),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(hidden_channels, in_channels, kernel_size=1, bias=False),
+            nn.Sigmoid(),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        scale = self.excitation(self.squeeze(x))
+        return x * scale
 
 
 class ECAModule(nn.Module):
@@ -229,6 +252,45 @@ def build_resnet18_smm(
     return model
 
 
+def build_resnet18_smm_layer4(
+    num_classes: int, pretrained: bool = False, reduction: int = 16
+) -> nn.Module:
+    """ResNet18 di chuyển SMM từ layer3 (16x16) sang layer4 (8x8, 512 kênh ngữ nghĩa bậc cao)."""
+    weights = ResNet18_Weights.DEFAULT if pretrained else None
+    model = resnet18(weights=weights)
+
+    # Giữ nguyên layer3, gắn SMM vào layer4 (Conv5_x): ma trận tương quan giảm từ 256x256 xuống 64x64 (16x)
+    model.layer4 = nn.Sequential(
+        CTRBasicBlock(in_planes=256, planes=512, stride=2, reduction=reduction),
+        CTRBasicBlock(in_planes=512, planes=512, stride=1, reduction=reduction),
+    )
+
+    in_features = model.fc.in_features
+    model.fc = nn.Linear(in_features, num_classes)
+    return model
+
+
+def build_resnet18_se(
+    num_classes: int, pretrained: bool = False, reduction: int = 16
+) -> nn.Module:
+    """ResNet18 gắn SE-Block tại cùng vị trí layer3 (Conv4_x) để đối sánh với SMM, ECA và CBAM."""
+    weights = ResNet18_Weights.DEFAULT if pretrained else None
+    model = resnet18(weights=weights)
+
+    model.layer3 = nn.Sequential(
+        AttentionBasicBlock(
+            in_planes=128, planes=256, stride=2, attention=SEModule(256, reduction=reduction)
+        ),
+        AttentionBasicBlock(
+            in_planes=256, planes=256, stride=1, attention=SEModule(256, reduction=reduction)
+        ),
+    )
+
+    in_features = model.fc.in_features
+    model.fc = nn.Linear(in_features, num_classes)
+    return model
+
+
 def build_resnet18_eca(
     num_classes: int, pretrained: bool = False, gamma: int = 2, b: int = 1
 ) -> nn.Module:
@@ -289,6 +351,8 @@ SUPPORTED_MODELS = (
     "resnet18_frozen",
     "resnet18_fine_tune",
     "resnet18_smm",
+    "resnet18_smm_layer4",
+    "resnet18_se",
     "resnet18_eca",
     "resnet18_cbam",
 )
@@ -304,6 +368,10 @@ def create_resnet18(model_name: str, num_classes: int = 6) -> nn.Module:
         return build_resnet18(num_classes=num_classes, pretrained=True, fine_tune=True)
     if model_name == "resnet18_smm":
         return build_resnet18_smm(num_classes=num_classes, pretrained=False, reduction=16)
+    if model_name == "resnet18_smm_layer4":
+        return build_resnet18_smm_layer4(num_classes=num_classes, pretrained=False, reduction=16)
+    if model_name == "resnet18_se":
+        return build_resnet18_se(num_classes=num_classes, pretrained=False, reduction=16)
     if model_name == "resnet18_eca":
         return build_resnet18_eca(num_classes=num_classes, pretrained=False)
     if model_name == "resnet18_cbam":
@@ -321,7 +389,14 @@ if __name__ == "__main__":
     # Chạy kiểm tra nhanh hình dạng output, số tham số và tốc độ suy luận giữa các biến thể
     x = torch.randn(1, 3, 256, 256)
     baseline_params = parameter_count(create_resnet18("resnet18_scratch", num_classes=6))
-    for name in ("resnet18_scratch", "resnet18_smm", "resnet18_eca", "resnet18_cbam"):
+    for name in (
+        "resnet18_scratch",
+        "resnet18_smm",
+        "resnet18_smm_layer4",
+        "resnet18_se",
+        "resnet18_eca",
+        "resnet18_cbam",
+    ):
         m = create_resnet18(name, num_classes=6).eval()
         with torch.no_grad():
             _ = m(x)  # warm-up
@@ -332,6 +407,6 @@ if __name__ == "__main__":
         total = parameter_count(m)
         extra = total - baseline_params
         print(
-            f"Mô hình: {name:18s} | Output: {list(out.shape)} | "
+            f"Mô hình: {name:20s} | Output: {list(out.shape)} | "
             f"Tham số: {total:,} (+{extra:,}) | CPU: {avg_ms:.1f} ms/ảnh"
         )

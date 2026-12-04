@@ -19,8 +19,8 @@ dataset:
   seed: 2826
 
 model:
-  # Chọn 1 trong 6 chế độ: "resnet18_scratch", "resnet18_frozen", "resnet18_fine_tune", "resnet18_smm", "resnet18_eca", "resnet18_cbam"
-  name: "resnet18_smm"
+  # Chọn 1 trong 8 chế độ: "resnet18_scratch", "resnet18_frozen", "resnet18_fine_tune", "resnet18_smm", "resnet18_smm_layer4", "resnet18_se", "resnet18_eca", "resnet18_cbam"
+  name: "resnet18_cbam"
   num_classes: 6
 
 training:

@@ -79,18 +79,11 @@ CLASS_METADATA: dict[str, dict[str, str]] = {
 
 MODEL_CATALOG: list[dict[str, Any]] = [
     {
-        "id": "resnet18_smm",
-        "name": "ResNet18 + SMM",
-        "short_name": "ResNet18-SMM",
-        "description": "Tích hợp Self-Monitoring Module (Zhang et al., 2021) ở tầng Conv4_x tăng cường chú ý không gian & kênh.",
-        "badge": "Khuyên dùng",
-    },
-    {
         "id": "resnet18_cbam",
         "name": "ResNet18 + CBAM",
         "short_name": "ResNet18-CBAM",
         "description": "Kết hợp tuần tự Channel Attention và Spatial Attention (7x7) tại tầng Conv4_x.",
-        "badge": "Attention",
+        "badge": "Tốt nhất",
     },
     {
         "id": "resnet18_eca",
@@ -98,6 +91,27 @@ MODEL_CATALOG: list[dict[str, Any]] = [
         "short_name": "ResNet18-ECA",
         "description": "Chú ý theo kênh siêu nhẹ dùng Conv1D thích ứng, không nén kênh giúp hạn chế overfit.",
         "badge": "Siêu nhẹ",
+    },
+    {
+        "id": "resnet18_se",
+        "name": "ResNet18 + SE-Block",
+        "short_name": "ResNet18-SE",
+        "description": "Squeeze-and-Excitation chú ý theo kênh chuẩn mực tại tầng Conv4_x.",
+        "badge": "Attention",
+    },
+    {
+        "id": "resnet18_smm_layer4",
+        "name": "ResNet18 + SMM (Layer 4)",
+        "short_name": "ResNet18-SMM-L4",
+        "description": "Di chuyển SMM sang tầng Conv5_x (8x8, 512 kênh), ma trận không gian gọn hơn 16 lần.",
+        "badge": "SMM-L4",
+    },
+    {
+        "id": "resnet18_smm",
+        "name": "ResNet18 + SMM",
+        "short_name": "ResNet18-SMM",
+        "description": "Tích hợp Self-Monitoring Module (Zhang et al., 2021) ở tầng Conv4_x tăng cường chú ý không gian & kênh.",
+        "badge": "SMM-L3",
     },
     {
         "id": "resnet18_fine_tune",
