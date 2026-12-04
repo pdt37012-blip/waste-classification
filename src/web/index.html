@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WasteVision AI — Phân loại rác thông minh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- =========================================================
+       PHẦN A: TRANG GIỚI THIỆU (LANDING / INTRO VIEW)
+       ========================================================= -->
+  <section id="landing-view" class="view view--active" aria-label="Trang giới thiệu">
+    <header class="landing-header">
+      <div class="container landing-header__inner">
+        <a href="#landing" class="brand" aria-label="WasteVision AI">
+          <span class="brand__mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+              <path d="M12 12l8-4.5" />
+              <path d="M12 12v9" />
+              <path d="M12 12L4 7.5" />
+            </svg>
+          </span>
+          <span class="brand__text">WasteVision <span class="brand__accent">AI</span></span>
+        </a>
+
+        <button type="button" class="btn btn--navy" id="header-enter-btn">
+          <span>Vào chức năng chính</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="container landing-main">
+      <!-- Hero Section -->
+      <div class="hero">
+        <div class="hero__content">
+          <div class="eyebrow-pill">
+            <span class="eyebrow-pill__dot" aria-hidden="true"></span>
+            <span>Hệ thống nhận diện hình ảnh AI</span>
+          </div>
+
+          <h1 class="hero__title">
+            Phân loại rác thải thông minh bằng
+            <span class="hero__title-accent">Thị giác Máy tính</span>
+          </h1>
+
+          <p class="hero__subtitle">
+            Tải ảnh lên hoặc chụp trực tiếp từ camera để nhận diện nhanh các nhóm rác thải
+            phổ biến (bìa các-tông, thủy tinh, kim loại, giấy, nhựa, rác khác) cùng phân phối
+            xác suất trực quan ngay trên trình duyệt.
+          </p>
+        </div>
+
+        <!-- AI Scan Visual Mockup (sạch sẽ, không chứa số liệu) -->
+        <div class="hero__visual" aria-hidden="true">
+          <div class="scan-card">
+            <div class="scan-card__topbar">
+              <span class="scan-card__tag">AI VISION SCANNER</span>
+              <span class="scan-card__pill">SẴN SÀNG</span>
+            </div>
+
+            <div class="scan-stage">
+              <div class="scan-grid"></div>
+              <div class="scan-reticle scan-reticle--tl"></div>
+              <div class="scan-reticle scan-reticle--tr"></div>
+              <div class="scan-reticle scan-reticle--bl"></div>
+              <div class="scan-reticle scan-reticle--br"></div>
+              <div class="scan-beam"></div>
+
+              <div class="scan-object">
+                <svg width="92" height="92" viewBox="0 0 88 88" fill="none">
+                  <rect x="33" y="10" width="22" height="8" rx="3" stroke="#BAE3FF" stroke-width="2.2" />
+                  <path d="M36 18v7l-9 10v35a6 6 0 0 0 6 6h22a6 6 0 0 0 6-6V35l-9-10v-7" stroke="#2DA9FA" stroke-width="2.6" fill="rgba(45, 169, 250, 0.14)" />
+                  <line x1="27" y1="44" x2="61" y2="44" stroke="#BAE3FF" stroke-width="1.8" stroke-dasharray="4 4" />
+                  <line x1="27" y1="58" x2="61" y2="58" stroke="#BAE3FF" stroke-width="1.8" stroke-dasharray="4 4" />
+                  <circle cx="44" cy="51" r="4.5" fill="#F7EA00" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Highlight Cards -->
+      <div class="features-grid" aria-label="Điểm nổi bật">
+        <article class="feature-card">
+          <div class="feature-card__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <rect x="9" y="9" width="6" height="6" />
+              <path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2" />
+            </svg>
+          </div>
+          <h2 class="feature-card__title">Hỗ trợ đa mô hình</h2>
+          <p class="feature-card__desc">
+            Chuyển đổi linh hoạt giữa các mô hình ResNet18 để kiểm thử và so sánh trực tiếp ngay trên giao diện.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+          </div>
+          <h2 class="feature-card__title">Nhập ảnh linh hoạt</h2>
+          <p class="feature-card__desc">
+            Kéo-thả ảnh JPG, PNG, WEBP từ thiết bị hoặc bật camera để chụp trực tiếp ngay trên trình duyệt.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18" />
+              <path d="M18 17V9" />
+              <path d="M13 17V5" />
+              <path d="M8 17v-3" />
+            </svg>
+          </div>
+          <h2 class="feature-card__title">Xác suất rõ ràng, trực quan</h2>
+          <p class="feature-card__desc">
+            Hiển thị nhãn dự đoán nổi bật, thanh xác suất từng lớp và hướng dẫn phân loại tái chế dễ hiểu.
+          </p>
+        </article>
+      </div>
+
+      <!-- Bottom CTA -->
+      <div class="landing-cta">
+        <button type="button" class="btn btn--lemon btn--lg" id="landing-enter-btn">
+          <span>Vào chức năng chính</span>
+          <svg class="btn__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       PHẦN B: KHÔNG GIAN DỰ ĐOÁN CHÍNH (MAIN WORKSPACE)
+       ========================================================= -->
+  <section id="workspace-view" class="view" aria-label="Không gian dự đoán AI" hidden>
+    <!-- Backdrop cho Drawer trên Mobile -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <div class="workspace-shell" id="workspace-shell">
+      <!-- Collapsible Left Sidebar -->
+      <aside id="model-sidebar" class="sidebar" aria-label="Thanh chọn mô hình AI">
+        <div class="sidebar__header">
+          <div class="sidebar__title-group">
+            <span class="sidebar__eyebrow">AI ENGINE</span>
+            <h2 class="sidebar__title">Chọn mô hình AI</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn icon-btn--on-dark"
+            id="sidebar-close-btn"
+            aria-label="Thu gọn thanh chọn mô hình"
+            title="Thu gọn thanh bên"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M9 3v18" />
+              <path d="m16 15-3-3 3-3" />
+            </svg>
+          </button>
+        </div>
+
+        <div
+          id="model-list"
+          class="model-list"
+          role="radiogroup"
+          aria-label="Danh sách mô hình AI"
+        >
+          <!-- Được render động bằng JS từ /api/models -->
+        </div>
+
+        <div class="sidebar__footer">
+          <div class="sidebar-note">
+            <span class="sidebar-note__dot" id="engine-mode-dot" aria-hidden="true"></span>
+            <span id="engine-mode-text">Sẵn sàng dự đoán</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Right Area -->
+      <div class="workspace-main">
+        <!-- Workspace Topbar -->
+        <header class="workspace-topbar">
+          <div class="workspace-topbar__left">
+            <button
+              type="button"
+              class="icon-btn"
+              id="sidebar-toggle-btn"
+              aria-label="Đóng hoặc mở thanh chọn mô hình"
+              aria-controls="model-sidebar"
+              aria-expanded="true"
+              title="Đóng/mở thanh chọn mô hình"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M9 3v18" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="brand brand--compact"
+              id="back-to-landing-btn"
+              aria-label="Quay về trang giới thiệu"
+              title="Quay về trang giới thiệu"
+            >
+              <span class="brand__mark" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+                  <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+                </svg>
+              </span>
+              <span class="brand__text">WasteVision <span class="brand__accent">AI</span></span>
+            </button>
+
+            <button
+              type="button"
+              class="active-model-pill"
+              id="active-model-pill"
+              aria-label="Mô hình đang chọn, bấm để mở danh sách mô hình"
+            >
+              <span class="active-model-pill__dot" aria-hidden="true"></span>
+              <span class="active-model-pill__label">Mô hình:</span>
+              <strong id="active-model-pill-name">ResNet18 + SMM</strong>
+            </button>
+          </div>
+        </header>
+
+        <!-- Center Workspace -->
+        <main class="workspace-content" id="center-workspace">
+          <div class="workspace-container">
+            <div class="workspace-intro">
+              <h1 class="workspace-intro__title">Phân loại rác thải bằng AI</h1>
+              <p class="workspace-intro__desc">
+                Tải ảnh lên hoặc chụp trực tiếp bằng camera, sau đó nhấn <strong>Bắt đầu dự đoán</strong>.
+              </p>
+            </div>
+
+            <!-- Segmented Control: Upload vs Camera -->
+            <div class="segmented-control" role="tablist" aria-label="Chế độ nhập ảnh">
+              <button
+                type="button"
+                class="segmented-control__btn segmented-control__btn--active"
+                id="tab-upload"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panel-upload"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>Ảnh tải lên</span>
+              </button>
+
+              <button
+                type="button"
+                class="segmented-control__btn"
+                id="tab-camera"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-camera"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+                <span>Chụp bằng Camera</span>
+              </button>
+            </div>
+
+            <!-- Global Error Alert -->
+            <div id="error-alert" class="alert alert--error" role="alert" hidden>
+              <svg class="alert__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <div class="alert__body">
+                <strong id="error-alert-title">Đã xảy ra lỗi</strong>
+                <p id="error-alert-message"></p>
+              </div>
+              <button type="button" class="alert__close" id="error-alert-close" aria-label="Đóng thông báo lỗi">
+                &times;
+              </button>
+            </div>
+
+            <!-- Stage Card -->
+            <div class="stage-card">
+              <!-- PANEL 1: UPLOAD IMAGE -->
+              <div id="panel-upload" class="input-panel" role="tabpanel" aria-labelledby="tab-upload">
+                <input
+                  type="file"
+                  id="file-input"
+                  accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                  hidden
+                />
+
+                <!-- Dropzone (Empty State) -->
+                <div
+                  id="dropzone"
+                  class="dropzone"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Kéo thả ảnh vào đây hoặc nhấn để chọn tệp ảnh JPG, PNG, WEBP"
+                >
+                  <div class="dropzone__icon" aria-hidden="true">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="3" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
+                  </div>
+                  <p class="dropzone__title">Kéo &amp; thả ảnh vào đây, hoặc <span class="dropzone__link">chọn từ máy</span></p>
+                  <p class="dropzone__hint">Hỗ trợ định dạng JPG, PNG, WEBP</p>
+                </div>
+
+                <!-- Upload Preview -->
+                <div id="upload-preview-wrap" class="preview-wrap" hidden>
+                  <div class="preview-frame" id="upload-preview-frame">
+                    <img id="upload-preview-img" class="preview-img" alt="Ảnh xem trước để phân loại" />
+                    <div class="scan-overlay" aria-hidden="true">
+                      <div class="scan-overlay__beam"></div>
+                    </div>
+
+                    <div class="preview-actions">
+                      <button type="button" class="btn btn--surface btn--sm" id="change-image-btn">
+                        Đổi ảnh
+                      </button>
+                      <button type="button" class="btn btn--danger-ghost btn--sm" id="clear-image-btn">
+                        Xóa ảnh
+                      </button>
+                    </div>
+                  </div>
+                  <div class="preview-meta">
+                    <span id="upload-file-name" class="preview-meta__name"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PANEL 2: CAMERA CAPTURE -->
+              <div id="panel-camera" class="input-panel" role="tabpanel" aria-labelledby="tab-camera" hidden>
+                <div class="camera-stage" id="camera-stage">
+                  <!-- Empty / Off State -->
+                  <div id="camera-placeholder" class="camera-placeholder">
+                    <div class="dropzone__icon" aria-hidden="true">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                        <circle cx="12" cy="13" r="3" />
+                      </svg>
+                    </div>
+                    <p class="dropzone__title">Camera chưa được bật</p>
+                    <p class="dropzone__hint">Nhấn "Bật Camera" và cấp quyền truy cập để chụp ảnh trực tiếp.</p>
+                  </div>
+
+                  <!-- Live Video Stream -->
+                  <video id="camera-video" class="camera-video" autoplay playsinline muted hidden></video>
+
+                  <!-- Captured Snapshot Preview -->
+                  <div id="camera-preview-frame" class="preview-frame preview-frame--camera" hidden>
+                    <img id="camera-preview-img" class="preview-img" alt="Ảnh vừa chụp từ camera" />
+                    <div class="scan-overlay" aria-hidden="true">
+                      <div class="scan-overlay__beam"></div>
+                    </div>
+                  </div>
+
+                  <canvas id="camera-canvas" hidden></canvas>
+                </div>
+
+                <!-- Camera Controls -->
+                <div class="camera-controls">
+                  <button type="button" class="btn btn--glacier" id="start-camera-btn" aria-label="Bật Camera">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="23 7 16 12 23 17 23 7" />
+                      <rect x="1" y="5" width="15" height="14" rx="2" />
+                    </svg>
+                    <span>Bật Camera</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn--surface"
+                    id="switch-camera-btn"
+                    aria-label="Đổi giữa camera trước và camera sau"
+                    hidden
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+                      <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="m18 22-3-3 3-3" />
+                      <path d="m6 2 3 3-3 3" />
+                    </svg>
+                    <span>Đổi camera</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="shutter-btn"
+                    id="capture-btn"
+                    aria-label="Chụp ảnh từ camera"
+                    title="Chụp ảnh"
+                    hidden
+                  >
+                    <span class="shutter-btn__inner"></span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn--surface"
+                    id="retake-btn"
+                    aria-label="Chụp lại ảnh mới"
+                    hidden
+                  >
+                    Chụp lại
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn--danger-ghost"
+                    id="stop-camera-btn"
+                    aria-label="Tắt Camera"
+                    hidden
+                  >
+                    Tắt Camera
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Primary Action Bar: Bắt đầu dự đoán -->
+            <div class="predict-bar">
+              <button
+                type="button"
+                class="btn btn--lemon btn--lg predict-bar__btn"
+                id="predict-btn"
+                disabled
+              >
+                <span class="spinner" id="predict-spinner" aria-hidden="true" hidden></span>
+                <svg id="predict-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                </svg>
+                <span id="predict-btn-label">Bắt đầu dự đoán</span>
+              </button>
+
+              <p class="predict-bar__hint" id="predict-hint">
+                Hãy tải lên một bức ảnh hoặc chụp bằng camera để kích hoạt nút dự đoán.
+              </p>
+            </div>
+
+            <!-- Prediction Results Section -->
+            <section
+              id="results-section"
+              class="results-section"
+              aria-live="polite"
+              aria-label="Kết quả xác suất dự đoán"
+              hidden
+            >
+              <!-- Top Prediction Card -->
+              <div class="top-result-card">
+                <div class="top-result-card__main">
+                  <div class="top-result-card__badges">
+                    <span class="lemon-badge">Kết quả cao nhất</span>
+                    <span class="category-badge" id="result-category">Tái chế</span>
+                  </div>
+                  <h2 class="top-result-card__label">
+                    <span id="result-top-name">Nhựa</span>
+                    <span class="top-result-card__raw mono" id="result-top-raw">plastic</span>
+                  </h2>
+                  <p class="top-result-card__tip" id="result-top-tip"></p>
+                </div>
+
+                <div class="top-result-card__score">
+                  <span class="top-result-card__percent mono" id="result-top-percent"></span>
+                  <span class="top-result-card__meta" id="result-model-name">ResNet18 + SMM</span>
+                </div>
+              </div>
+
+              <!-- Probability Distribution Card -->
+              <div class="prob-card">
+                <div class="prob-card__header">
+                  <h3 class="prob-card__title">Phân phối xác suất các lớp</h3>
+                  <span class="prob-card__subtitle">Sắp xếp từ cao đến thấp</span>
+                </div>
+                <div id="prob-list" class="prob-list">
+                  <!-- Horizontal progress bars rendered dynamically -->
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

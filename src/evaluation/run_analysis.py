@@ -15,7 +15,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.data.dataset import build_dataloaders
 from src.evaluation.metrics import compute_metrics
 from src.explainability.gradcam import GradCAM
-from src.models.resnet18 import build_resnet18
+from src.models.resnet18 import create_resnet18
 from src.training.utils import get_device, load_config
 
 def find_best_checkpoint(model_dir):
@@ -185,9 +185,8 @@ def main():
         cfg["paths"]["model_dir"]
     )
     checkpoint = torch.load(checkpoint_path, map_location=device)
-    model = build_resnet18(
-        num_classes=len(classes), pretrained=False, fine_tune=True
-    ).to(device)
+    model_name = checkpoint.get("metadata", {}).get("model", cfg["model"]["name"])
+    model = create_resnet18(model_name, num_classes=len(classes)).to(device)
     model.load_state_dict(checkpoint["model_state_dict"])
 
     dataloaders = build_dataloaders(cfg)
