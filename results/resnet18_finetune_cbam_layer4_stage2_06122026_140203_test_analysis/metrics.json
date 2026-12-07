@@ -1,0 +1,64 @@
+{
+    "accuracy":  0.8965719308526223,
+    "macro_precision":  0.897136266808659,
+    "macro_recall":  0.897786774515255,
+    "macro_f1":  0.897253120208037,
+    "confusion_matrix":  [
+                             [
+                                 517,
+                                 1,
+                                 4,
+                                 15,
+                                 7,
+                                 8
+                             ],
+                             [
+                                 7,
+                                 505,
+                                 14,
+                                 0,
+                                 18,
+                                 6
+                             ],
+                             [
+                                 10,
+                                 9,
+                                 503,
+                                 8,
+                                 19,
+                                 8
+                             ],
+                             [
+                                 20,
+                                 3,
+                                 6,
+                                 481,
+                                 16,
+                                 6
+                             ],
+                             [
+                                 16,
+                                 23,
+                                 26,
+                                 8,
+                                 513,
+                                 19
+                             ],
+                             [
+                                 12,
+                                 4,
+                                 13,
+                                 20,
+                                 27,
+                                 541
+                             ]
+                         ],
+    "report":  "              precision    recall  f1-score   support\n\n   cardboard     0.8883    0.9366    0.9118       552\n       glass     0.9266    0.9182    0.9224       550\n       metal     0.8887    0.9031    0.8958       557\n       paper     0.9041    0.9041    0.9041       532\n     plastic     0.8550    0.8479    0.8515       605\n       trash     0.9201    0.8768    0.8979       617\n\n    accuracy                         0.8966      3413\n   macro avg     0.8971    0.8978    0.8973      3413\nweighted avg     0.8968    0.8966    0.8965      3413\n",
+    "stage":  2,
+    "split":  "test",
+    "sample_count":  3413,
+    "checkpoint":  "models/resnet18_finetune_cbam_layer4_stage2_06122026_140203/resnet18_cbam_best_model.pt",
+    "dataset":  "data/raw/waste_merged_paper_trash_v3",
+    "split_metadata":  "data/splits/split_meta.json",
+    "run_name":  "resnet18_finetune_cbam_layer4_stage2_06122026_140203"
+}

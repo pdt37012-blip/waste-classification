@@ -160,6 +160,20 @@ Kết quả đánh giá được lưu trong `results/`.
 ## 6. Chạy ứng dụng
 
 App chỉ dùng checkpoint cục bộ trong `models/`; không tự tải model từ Drive.
+Bốn run stage 2 mới nhất đã được kiểm tra trên split 70/15/15:
+
+| Model | Layer | Run | Validation Acc | Test Acc |
+|---|---:|---|---:|---:|
+| `resnet18_smm` | 4 | `resnet18_finetune_smm_layer4_stage2_07122026_085631` | 90.36% | 89.86% |
+| `resnet18_smm` | 4 | `resnet18_finetune_smm_layer4_stage2_07122026_044049` | 90.36% | 89.86% |
+| `resnet18_cbam` | 3 | `resnet18_finetune_cbam_layer3_stage2_07122026_003556` | 89.89% | 90.21% |
+| `resnet18_cbam` | 4 | `resnet18_finetune_cbam_layer4_stage2_06122026_140203` | 90.71% | 89.66% |
+
+App mặc định ưu tiên run CBAM layer 4:
+`models/resnet18_finetune_cbam_layer4_stage2_06122026_140203/resnet18_cbam_best_model.pt`.
+Với checkpoint SMM, ECA và CBAM, app đọc vị trí attention (layer 3 hoặc layer 4)
+từ state dict để khởi tạo đúng kiến trúc trước khi nạp trọng số.
+
 Chạy từ thư mục gốc:
 
 ```powershell

@@ -1,0 +1,11 @@
+{
+    "model":  "resnet18_scratch",
+    "run_name":  "resnet18_scratch_stage1",
+    "epochs_completed":  300,
+    "best_validation_accuracy":  0.8748353096179183,
+    "best_accuracy_epoch":  270,
+    "best_validation_loss":  0.4578216161495455,
+    "best_loss_epoch":  188,
+    "total_training_time_minutes":  253.10180608833326,
+    "best_checkpoint":  "models/resnet18_scratch_stage1/resnet18_scratch_best_model.pt"
+}

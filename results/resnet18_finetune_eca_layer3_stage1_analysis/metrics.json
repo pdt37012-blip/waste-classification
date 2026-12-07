@@ -1,0 +1,62 @@
+{
+  "accuracy": 0.7918313570487484,
+  "macro_precision": 0.7909527591871527,
+  "macro_recall": 0.7903098064674071,
+  "macro_f1": 0.7862989441176116,
+  "confusion_matrix": [
+    [
+      107,
+      5,
+      6,
+      1,
+      2,
+      0
+    ],
+    [
+      1,
+      123,
+      18,
+      0,
+      9,
+      0
+    ],
+    [
+      0,
+      4,
+      103,
+      1,
+      10,
+      5
+    ],
+    [
+      6,
+      11,
+      19,
+      131,
+      8,
+      3
+    ],
+    [
+      6,
+      18,
+      9,
+      2,
+      107,
+      3
+    ],
+    [
+      1,
+      2,
+      2,
+      3,
+      3,
+      30
+    ]
+  ],
+  "report": "              precision    recall  f1-score   support\n\n   cardboard     0.8843    0.8843    0.8843       121\n       glass     0.7546    0.8146    0.7834       151\n       metal     0.6561    0.8374    0.7357       123\n       paper     0.9493    0.7360    0.8291       178\n     plastic     0.7698    0.7379    0.7535       145\n       trash     0.7317    0.7317    0.7317        41\n\n    accuracy                         0.7918       759\n   macro avg     0.7910    0.7903    0.7863       759\nweighted avg     0.8066    0.7918    0.7940       759\n",
+  "stage": 1,
+  "split": "validation",
+  "sample_count": 759,
+  "checkpoint": "models\\resnet18_finetune_eca_layer3_stage1\\resnet18_eca_best_model.pt",
+  "dataset": "data\\raw\\trashnet"
+}

@@ -1,9 +1,9 @@
 {
   "seed": 2826,
-  "stage": 1,
-  "raw_data_dir": "D:\\Project\\Computer vision\\waste-classification\\data\\raw\\trashnet",
-  "validation_ratio": 0.3,
-  "test_ratio": 0.0,
+  "stage": 2,
+  "raw_data_dir": "D:\\Project\\Computer vision\\waste-classification\\data\\raw\\waste_merged_paper_trash_v3",
+  "validation_ratio": 0.15,
+  "test_ratio": 0.15,
   "classes": [
     "cardboard",
     "glass",
@@ -12,5 +12,5 @@
     "plastic",
     "trash"
   ],
-  "total_samples": 2527
+  "total_samples": 22750
 }

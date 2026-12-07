@@ -19,6 +19,7 @@ from src.evaluation.metrics import compute_metrics
 from src.models.resnet18 import (
     SUPPORTED_MODELS,
     create_resnet18,
+    infer_attention_layer,
     load_resnet18_state_dict,
 )
 from src.training.utils import configure_console_encoding, get_device, load_config
@@ -29,11 +30,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     model_name = config["model"]["name"]
     checkpoints = sorted(
-        (
-            config["paths"]["model_dir"].glob(
-                f"{model_name}_*/{model_name}_best_model.pt"
-            )
-        ),
+        config["paths"]["model_dir"].glob(f"*/{model_name}_best_model.pt"),
         key=lambda path: path.stat().st_mtime,
         reverse=True,
     )
@@ -83,7 +80,12 @@ def load_model(
         )
 
     model = create_resnet18(
-        model_name, num_classes=len(classes), pretrained=False
+        model_name,
+        num_classes=len(classes),
+        pretrained=False,
+        attention_layer=infer_attention_layer(
+            model_name, checkpoint["model_state_dict"]
+        ),
     ).to(device)
     load_resnet18_state_dict(model, checkpoint["model_state_dict"])
     model.eval()

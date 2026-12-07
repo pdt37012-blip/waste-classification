@@ -1,0 +1,11 @@
+{
+    "model":  "resnet18_frozen",
+    "run_name":  "resnet18_frozen_stage1",
+    "epochs_completed":  300,
+    "best_validation_accuracy":  0.8234519104084321,
+    "best_accuracy_epoch":  76,
+    "best_validation_loss":  0.537671708738694,
+    "best_loss_epoch":  76,
+    "total_training_time_minutes":  160.94084104499998,
+    "best_checkpoint":  "models/resnet18_frozen_stage1/resnet18_frozen_best_model.pt"
+}

@@ -1,4 +1,4 @@
-"""Khởi tạo mô hình ResNet18 cùng các cơ chế Attention (SMM, ECA-Net tại layer3; CBAM tại layer4 + Pretrained)."""
+"""Khởi tạo ResNet18 và các mô-đun attention có thể đặt tại layer3 hoặc layer4."""
 
 import math
 import time
@@ -167,35 +167,22 @@ class AttentionBasicBlock(BasicBlock):
         return out
 
 
-def _inject_layer3_attention(
-    model: nn.Module, attention_factory, attr_name: str
+def _inject_attention(
+    model: nn.Module, layer: int, attention_factory, attr_name: str
 ) -> nn.Module:
-    model.layer3 = nn.Sequential(
-        *[
-            AttentionBasicBlock(
-                orig_block=block,
-                attention=attention_factory(block.conv2.out_channels),
-                attr_name=attr_name,
-            )
-            for block in model.layer3
-        ]
-    )
-    return model
+    if layer not in (3, 4):
+        raise ValueError(f"Attention layer must be 3 or 4, got {layer}.")
 
-
-def _inject_layer4_attention(
-    model: nn.Module, attention_factory, attr_name: str
-) -> nn.Module:
-    model.layer4 = nn.Sequential(
-        *[
-            AttentionBasicBlock(
-                orig_block=block,
-                attention=attention_factory(block.conv2.out_channels),
-                attr_name=attr_name,
-            )
-            for block in model.layer4
-        ]
-    )
+    layer_name = f"layer{layer}"
+    blocks = [
+        AttentionBasicBlock(
+            orig_block=block,
+            attention=attention_factory(block.conv2.out_channels),
+            attr_name=attr_name,
+        )
+        for block in getattr(model, layer_name)
+    ]
+    setattr(model, layer_name, nn.Sequential(*blocks))
     return model
 
 
@@ -207,22 +194,31 @@ def build_resnet18(num_classes: int, pretrained: bool) -> nn.Module:
 
 
 def build_resnet18_smm(
-    num_classes: int, pretrained: bool = True, reduction: int = 16
+    num_classes: int,
+    pretrained: bool = True,
+    reduction: int = 16,
+    attention_layer: int = 3,
 ) -> nn.Module:
     model = build_resnet18(num_classes=num_classes, pretrained=pretrained)
-    return _inject_layer3_attention(
+    return _inject_attention(
         model,
+        layer=attention_layer,
         attention_factory=lambda c: SelfMonitoringModule(in_channels=c, reduction=reduction),
         attr_name="smm",
     )
 
 
 def build_resnet18_eca(
-    num_classes: int, pretrained: bool = True, gamma: int = 2, b: int = 1
+    num_classes: int,
+    pretrained: bool = True,
+    gamma: int = 2,
+    b: int = 1,
+    attention_layer: int = 3,
 ) -> nn.Module:
     model = build_resnet18(num_classes=num_classes, pretrained=pretrained)
-    return _inject_layer3_attention(
+    return _inject_attention(
         model,
+        layer=attention_layer,
         attention_factory=lambda c: ECAModule(in_channels=c, gamma=gamma, b=b),
         attr_name="attention",
     )
@@ -233,10 +229,12 @@ def build_resnet18_cbam(
     pretrained: bool = True,
     reduction: int = 16,
     spatial_kernel_size: int = 7,
+    attention_layer: int = 4,
 ) -> nn.Module:
     model = build_resnet18(num_classes=num_classes, pretrained=pretrained)
-    return _inject_layer4_attention(
+    return _inject_attention(
         model,
+        layer=attention_layer,
         attention_factory=lambda c: CBAMModule(
             in_channels=c, reduction=reduction, spatial_kernel_size=spatial_kernel_size
         ),
@@ -254,21 +252,67 @@ SUPPORTED_MODELS = (
 
 
 def create_resnet18(
-    model_name: str, num_classes: int = 6, pretrained: bool = True
+    model_name: str,
+    num_classes: int = 6,
+    pretrained: bool = True,
+    attention_layer: int | None = None,
 ) -> nn.Module:
     if model_name == "resnet18_scratch":
         return build_resnet18(num_classes=num_classes, pretrained=False)
     if model_name == "resnet18_fine_tune":
         return build_resnet18(num_classes=num_classes, pretrained=pretrained)
     if model_name == "resnet18_smm":
-        return build_resnet18_smm(num_classes=num_classes, pretrained=pretrained, reduction=16)
+        layer = 3 if attention_layer is None else attention_layer
+        return build_resnet18_smm(
+            num_classes=num_classes,
+            pretrained=pretrained,
+            reduction=16,
+            attention_layer=layer,
+        )
     if model_name == "resnet18_eca":
-        return build_resnet18_eca(num_classes=num_classes, pretrained=pretrained)
+        layer = 3 if attention_layer is None else attention_layer
+        return build_resnet18_eca(
+            num_classes=num_classes,
+            pretrained=pretrained,
+            attention_layer=layer,
+        )
     if model_name == "resnet18_cbam":
-        return build_resnet18_cbam(num_classes=num_classes, pretrained=pretrained, reduction=16)
+        layer = 4 if attention_layer is None else attention_layer
+        return build_resnet18_cbam(
+            num_classes=num_classes,
+            pretrained=pretrained,
+            reduction=16,
+            attention_layer=layer,
+        )
 
     supported = ", ".join(f"'{name}'" for name in SUPPORTED_MODELS)
     raise ValueError(f"Tên mô hình '{model_name}' không hợp lệ! Chỉ chọn: {supported}.")
+
+
+def infer_attention_layer(
+    model_name: str, state_dict: dict[str, torch.Tensor]
+) -> int | None:
+    attention_attr = {
+        "resnet18_smm": "smm",
+        "resnet18_eca": "attention",
+        "resnet18_cbam": "attention",
+    }.get(model_name)
+    if attention_attr is None:
+        return None
+
+    layers = {
+        layer
+        for key in state_dict
+        for layer in (3, 4)
+        if key.removeprefix("module.").startswith(f"layer{layer}.")
+        and f".{attention_attr}." in key.removeprefix("module.")
+    }
+    if len(layers) > 1:
+        raise ValueError(
+            f"Checkpoint '{model_name}' contains attention weights in multiple layers: "
+            f"{sorted(layers)}."
+        )
+    return next(iter(layers), None)
 
 
 def load_resnet18_state_dict(model: nn.Module, state_dict: dict[str, torch.Tensor]) -> None:
