@@ -55,6 +55,7 @@ from src.explainability.gradcam import GradCAM  # noqa: E402
 from src.models.resnet18 import (  # noqa: E402
     SUPPORTED_MODELS,
     create_resnet18,
+    infer_attention_layer,
     load_resnet18_state_dict,
 )
 from src.training.utils import configure_console_encoding, load_config  # noqa: E402
@@ -94,7 +95,7 @@ UI_CONFIG: dict[str, Any] = {
         "maxSizeMB": 10,
     },
     "lowConfidenceThreshold": 60,  # [NGƯỠNG] – dưới mức này (%) sẽ hiện cảnh báo
-    "defaultModelId": "resnet18_smm",
+    "defaultModelId": "resnet18_cbam",
     "models": [
         {
             "id": "resnet18_scratch",
@@ -237,6 +238,10 @@ MODEL_REGISTRY: dict[str, dict[str, Any]] = {
     for model_id in SUPPORTED_MODELS
 }
 
+PREFERRED_STAGE2_RUNS = {
+    "resnet18_cbam": "resnet18_finetune_cbam_layer4_stage2_06122026_140203",
+}
+
 _model_cache: dict[tuple[str, int], tuple[nn.Module, tuple[str, ...], Compose, dict[str, Any]]] = {}
 _model_lock = threading.Lock()
 _infer_lock = threading.Lock()
@@ -274,10 +279,18 @@ def _model_title(model_id: str) -> str:
 
 
 def _search_local_checkpoint(model_id: str) -> Path | None:
-    """Tìm file checkpoint cục bộ của một mô hình trong thư mục models/ (kể cả thư mục con)."""
+    """Ưu tiên checkpoint stage 2, rồi mới dùng checkpoint mới nhất còn lại."""
     entry = MODEL_REGISTRY.get(model_id)
     if entry is None or not MODEL_DIR.is_dir():
         return None
+
+    preferred_run = PREFERRED_STAGE2_RUNS.get(model_id)
+    if preferred_run:
+        for pattern in entry["files"]:
+            preferred_path = MODEL_DIR / preferred_run / pattern
+            if preferred_path.is_file():
+                return preferred_path
+
     for pattern in entry["files"]:
         matches = [path for path in MODEL_DIR.rglob(pattern) if path.is_file()]
         if matches:
@@ -324,9 +337,13 @@ def load_model(model_id: str) -> tuple[nn.Module, tuple[str, ...], Compose, dict
 
         classes = tuple(metadata.get("classes") or metadata.get("class_names") or DEFAULT_CLASSES)
         image_size = int(metadata.get("image_size") or DEFAULT_IMAGE_SIZE)
+        attention_layer = infer_attention_layer(model_id, state_dict)
 
         model = create_resnet18(
-            model_id, num_classes=len(classes), pretrained=False
+            model_id,
+            num_classes=len(classes),
+            pretrained=False,
+            attention_layer=attention_layer,
         )
         load_resnet18_state_dict(model, state_dict)
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

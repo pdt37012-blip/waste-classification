@@ -1,0 +1,11 @@
+{
+    "model":  "resnet18_smm",
+    "run_name":  "resnet18_finetune_smm_layer4_stage2_07122026_085631",
+    "epochs_completed":  143,
+    "best_validation_accuracy":  0.9038686987104337,
+    "best_accuracy_epoch":  103,
+    "best_validation_loss":  0.45985860483238317,
+    "best_loss_epoch":  12,
+    "total_training_time_minutes":  237.25122591751668,
+    "best_checkpoint":  "models/resnet18_finetune_smm_layer4_stage2_07122026_085631/resnet18_smm_best_model.pt"
+}

@@ -1,0 +1,11 @@
+{
+    "model":  "resnet18_cbam",
+    "run_name":  "resnet18_finetune_cbam_layer3_stage2_07122026_003556",
+    "epochs_completed":  139,
+    "best_validation_accuracy":  0.8988862837045721,
+    "best_accuracy_epoch":  99,
+    "best_validation_loss":  0.4566187283236005,
+    "best_loss_epoch":  21,
+    "total_training_time_minutes":  244.51268470143336,
+    "best_checkpoint":  "models/resnet18_finetune_cbam_layer3_stage2_07122026_003556/resnet18_cbam_best_model.pt"
+}

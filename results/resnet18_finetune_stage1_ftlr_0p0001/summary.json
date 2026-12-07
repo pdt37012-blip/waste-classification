@@ -1,0 +1,11 @@
+{
+    "model":  "resnet18_fine_tune",
+    "run_name":  "resnet18_finetune_stage1_ftlr_0p0001",
+    "epochs_completed":  300,
+    "best_validation_accuracy":  0.8853754940711462,
+    "best_accuracy_epoch":  139,
+    "best_validation_loss":  0.40265211223456543,
+    "best_loss_epoch":  156,
+    "total_training_time_minutes":  318.2217358566668,
+    "best_checkpoint":  "models/resnet18_finetune_stage1_ftlr_0p0001/resnet18_fine_tune_best_model.pt"
+}

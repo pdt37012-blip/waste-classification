@@ -58,11 +58,14 @@ class Trainer:
         tr_cfg = cfg["training"]
         self.model_name = cfg["model"]["name"]
         self.is_pretrained_ft = self.model_name in PRETRAINED_FINE_TUNE_MODELS
+        self.warmup_epochs = int(tr_cfg.get("warmup_epochs", 5)) if self.is_pretrained_ft else 0
+        self.current_epoch = 0
 
-        # Áp dụng differential learning rate cho các mô hình pretrained.
+        # Áp dụng differential learning rate và warm-up cho các mô hình pretrained.
         if self.is_pretrained_ft:
             backbone_params = []
             new_module_params = []
+            self.backbone_modules: list[nn.Module] = []
 
             for name, param in self.model.named_parameters():
                 if not param.requires_grad:
@@ -77,6 +80,17 @@ class Trainer:
                 else:
                     backbone_params.append(param)
 
+            for name, module in self.model.named_modules():
+                clean_name = name.removeprefix("module.")
+                if not clean_name:
+                    continue
+                if not (
+                    clean_name.startswith("fc")
+                    or ".smm" in clean_name
+                    or ".attention" in clean_name
+                ):
+                    self.backbone_modules.append(module)
+
             self.backbone_params = backbone_params
             param_groups = [
                 {
@@ -90,6 +104,7 @@ class Trainer:
             ]
         else:
             self.backbone_params = []
+            self.backbone_modules = []
             trainable_params = [
                 param for param in self.model.parameters() if param.requires_grad
             ]
@@ -113,6 +128,20 @@ class Trainer:
             min_lr=1e-6,
         )
 
+    def _apply_warmup_state(self) -> None:
+        """Tạm đóng băng backbone trong warm-up để giữ trọng số pretrained ban đầu."""
+        if not self.is_pretrained_ft or self.warmup_epochs <= 0:
+            return
+
+        is_warmup = self.current_epoch <= self.warmup_epochs
+        for param in self.backbone_params:
+            param.requires_grad = not is_warmup
+
+        if is_warmup:
+            for module in self.backbone_modules:
+                if isinstance(module, nn.BatchNorm2d):
+                    module.eval()
+
     def get_current_lr(self) -> float:
         return self.optimizer.param_groups[-1]["lr"]
 
@@ -128,7 +157,9 @@ class Trainer:
             )
 
     def train_epoch(self, dataloader: DataLoader) -> EpochResult:
+        self.current_epoch += 1
         self.model.train()
+        self._apply_warmup_state()
 
         total_loss = 0.0
         all_targets: list[int] = []

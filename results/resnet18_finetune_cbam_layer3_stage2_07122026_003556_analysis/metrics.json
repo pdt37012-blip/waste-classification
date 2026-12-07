@@ -1,0 +1,62 @@
+{
+  "accuracy": 0.8988862837045721,
+  "macro_precision": 0.899101342447434,
+  "macro_recall": 0.9000287122801768,
+  "macro_f1": 0.899341365697243,
+  "confusion_matrix": [
+    [
+      511,
+      4,
+      7,
+      15,
+      7,
+      7
+    ],
+    [
+      1,
+      502,
+      18,
+      1,
+      24,
+      4
+    ],
+    [
+      5,
+      15,
+      517,
+      7,
+      12,
+      1
+    ],
+    [
+      15,
+      3,
+      5,
+      482,
+      17,
+      11
+    ],
+    [
+      13,
+      22,
+      29,
+      17,
+      504,
+      20
+    ],
+    [
+      9,
+      6,
+      14,
+      16,
+      20,
+      551
+    ]
+  ],
+  "report": "              precision    recall  f1-score   support\n\n   cardboard     0.9224    0.9274    0.9249       551\n       glass     0.9094    0.9127    0.9111       550\n       metal     0.8763    0.9282    0.9015       557\n       paper     0.8959    0.9043    0.9001       533\n     plastic     0.8630    0.8331    0.8478       605\n       trash     0.9276    0.8945    0.9107       616\n\n    accuracy                         0.8989      3412\n   macro avg     0.8991    0.9000    0.8993      3412\nweighted avg     0.8990    0.8989    0.8987      3412\n",
+  "stage": 2,
+  "split": "validation",
+  "sample_count": 3412,
+  "checkpoint": "models\\resnet18_finetune_cbam_layer3_stage2_07122026_003556\\resnet18_cbam_best_model.pt",
+  "dataset": "data/raw/waste_merged_paper_trash_v3"
+}

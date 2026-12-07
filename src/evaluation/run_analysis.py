@@ -18,6 +18,7 @@ from src.explainability.gradcam import GradCAM
 from src.models.resnet18 import (
     SUPPORTED_MODELS,
     create_resnet18,
+    infer_attention_layer,
     load_resnet18_state_dict,
 )
 from src.training.utils import configure_console_encoding, get_device, load_config
@@ -35,7 +36,7 @@ def find_best_checkpoint(model_dir, model_name=None, stage=None):
             continue
         if model_name is not None and metadata.get("model") != model_name:
             continue
-        if stage is not None and metadata.get("stage", stage) != stage:
+        if stage is not None and checkpoint_stage(checkpoint_path, metadata) != stage:
             continue
         if "validation_accuracy" not in metadata:
             raise ValueError(
@@ -50,6 +51,22 @@ def find_best_checkpoint(model_dir, model_name=None, stage=None):
             f"Không tìm thấy checkpoint tốt nhất của mô hình được hỗ trợ trong {model_dir}"
         )
     return max(candidates, key=lambda candidate: candidate[0])
+
+
+def checkpoint_stage(checkpoint_path, metadata, results_dir=None):
+    stage = metadata.get("stage")
+    if stage is not None:
+        return int(stage)
+
+    if results_dir is None:
+        results_dir = PROJECT_ROOT / "results"
+    config_path = results_dir / checkpoint_path.parent.name / "config.json"
+    if not config_path.is_file():
+        return None
+
+    with config_path.open("r", encoding="utf-8") as config_file:
+        stage = json.load(config_file).get("dataset", {}).get("stage")
+    return int(stage) if stage in (1, 2) else None
 
 
 def evaluate_model(model, dataloader, device):
@@ -209,7 +226,12 @@ def main():
     if model_name not in SUPPORTED_MODELS:
         raise ValueError(f"Mô hình trong checkpoint không được hỗ trợ: {model_name}")
     model = create_resnet18(
-        model_name, num_classes=len(classes), pretrained=False
+        model_name,
+        num_classes=len(classes),
+        pretrained=False,
+        attention_layer=infer_attention_layer(
+            model_name, checkpoint["model_state_dict"]
+        ),
     ).to(device)
     load_resnet18_state_dict(model, checkpoint["model_state_dict"])
 
