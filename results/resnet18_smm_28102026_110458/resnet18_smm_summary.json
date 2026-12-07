@@ -1,0 +1,11 @@
+{
+  "model": "resnet18_smm",
+  "run_name": "resnet18_smm_28102026_110458",
+  "epochs_completed": 300,
+  "best_validation_accuracy": 0.8893280632411067,
+  "best_accuracy_epoch": 95,
+  "best_validation_loss": 0.5520615604005469,
+  "best_loss_epoch": 141,
+  "total_training_time_minutes": 62.94827492893333,
+  "change": "đổi cắt scale = (0.7,1) để ko cắt quá nhiều mất hết đặc trưng"
+}

@@ -1,0 +1,9 @@
+{
+  "model": "resnet18_smm",
+  "run_name": "resnet18_smm_26102026_160206",
+  "epochs_completed": 300,
+  "best_validation_accuracy": 0.8827404479578392,
+  "best_accuracy_epoch": 176,
+  "best_validation_loss": 0.4535253603153706,
+  "best_loss_epoch": 101
+}

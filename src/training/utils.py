@@ -4,6 +4,7 @@ import csv
 import json
 import os
 import random
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +16,15 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "src" / "config.yml"
 
-def load_config(config_path=DEFAULT_CONFIG_PATH) -> dict[str, Any]:
+
+def configure_console_encoding() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            reconfigure(errors="backslashreplace")
+
+
+def load_config(config_path=DEFAULT_CONFIG_PATH, stage: int | None = None) -> dict[str, Any]:
     # Đọc thẳng file config.yml và chuẩn hóa đường dẫn
     config_path = Path(config_path)
     if not config_path.exists():
@@ -24,9 +33,22 @@ def load_config(config_path=DEFAULT_CONFIG_PATH) -> dict[str, Any]:
     with open(config_path, "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 
+    dataset_cfg = cfg["dataset"]
+    selected_stage = int(stage if stage is not None else dataset_cfg["stage"])
+    stages = dataset_cfg.get("stages", {})
+    if selected_stage not in stages:
+        raise ValueError(
+            f"Giai đoạn dữ liệu không hợp lệ: {selected_stage}. "
+            f"Các giai đoạn được hỗ trợ: {', '.join(map(str, sorted(stages)))}."
+        )
+    stage_cfg = stages[selected_stage]
+    dataset_cfg["stage"] = selected_stage
+    dataset_cfg["validation_ratio"] = float(stage_cfg["validation_ratio"])
+    cfg.setdefault("paths", {})["raw_data_dir"] = stage_cfg["raw_data_dir"]
+
     # Tự động chuyển các đường dẫn tương đối trong paths thành đường dẫn tuyệt đối chuẩn
     cfg["paths"] = {
-        k: PROJECT_ROOT / v for k, v in cfg.get("paths", {}).items()
+        k: PROJECT_ROOT / Path(v) for k, v in cfg.get("paths", {}).items()
     }
     cfg["project_root"] = PROJECT_ROOT
     return cfg
