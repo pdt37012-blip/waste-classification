@@ -43,7 +43,9 @@ def load_config(config_path=DEFAULT_CONFIG_PATH, stage: int | None = None) -> di
         )
     stage_cfg = stages[selected_stage]
     dataset_cfg["stage"] = selected_stage
+    dataset_cfg["source_url"] = stage_cfg["source_url"]
     dataset_cfg["validation_ratio"] = float(stage_cfg["validation_ratio"])
+    dataset_cfg["test_ratio"] = float(stage_cfg["test_ratio"])
     cfg.setdefault("paths", {})["raw_data_dir"] = stage_cfg["raw_data_dir"]
 
     # Tự động chuyển các đường dẫn tương đối trong paths thành đường dẫn tuyệt đối chuẩn

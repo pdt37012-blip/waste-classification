@@ -9,10 +9,14 @@ dataset:
   stages:
     1:
       raw_data_dir: "data/raw/trashnet"
+      source_url: "https://huggingface.co/datasets/garythung/trashnet"
       validation_ratio: 0.3
+      test_ratio: 0.0
     2:
       raw_data_dir: "data/raw/waste_merged_paper_trash_v3"
+      source_url: "https://www.kaggle.com/datasets/pthghocdata/waste-merged-paper-trash-v3"
       validation_ratio: 0.15
+      test_ratio: 0.15
   classes:
     - "cardboard"
     - "glass"
@@ -21,7 +25,6 @@ dataset:
     - "plastic"
     - "trash"
   image_size: 128
-  test_ratio: 0.15
   seed: 2826
 
 model:
