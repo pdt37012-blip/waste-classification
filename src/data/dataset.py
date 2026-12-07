@@ -1,8 +1,7 @@
-"""Tìm ảnh, chia dữ liệu phân tầng 70/30 cố định và khởi tạo DataLoader."""
+"""Tìm ảnh, chia dữ liệu phân tầng theo cấu hình và khởi tạo DataLoader."""
 
 import json
 from pathlib import Path
-from typing import Any, Iterable
 import torch
 from PIL import Image
 from sklearn.model_selection import train_test_split as split
@@ -66,13 +65,20 @@ def create_split(samples,cfg) -> tuple[list[tuple[Path, int]], list[tuple[Path, 
     # lưu meta data để kiểm tra xem đã chia chưa
     current_meta = {
         "seed": seed,
+        "stage": int(ds_cfg["stage"]),
+        "raw_data_dir": str(raw_data_dir.resolve()),
         "validation_ratio": val_ratio,
         "test_ratio": test_ratio,
         "classes": classes,
         "total_samples": len(samples),
     }
     # kiểm tra meta data hiện tại với file meta data đã lưu trước đó nếu giống thì load
-    if meta_file.exists() and train_file.exists() and val_file.exists():
+    if (
+        meta_file.exists()
+        and train_file.exists()
+        and val_file.exists()
+        and test_file.exists()
+    ):
         try:
             with open(meta_file, "r", encoding="utf-8") as f:
                 if json.load(f) == current_meta:
@@ -117,10 +123,10 @@ def create_split(samples,cfg) -> tuple[list[tuple[Path, int]], list[tuple[Path, 
 # transforms cài đặt lại theo bài báo
 def build_transforms(image_size) -> tuple[transforms.Compose, transforms.Compose]:
     train_tf = transforms.Compose([
-        transforms.RandomResizedCrop(image_size),
+        transforms.GaussianBlur(kernel_size=3, sigma=(0.1, 2.0)),
+        transforms.RandomResizedCrop(image_size, scale=(0.7, 1.0)),
         transforms.RandomHorizontalFlip(p=0.5),
         transforms.RandomRotation(15),
-        transforms.GaussianBlur(kernel_size=3, sigma=(0.1, 2.0)),
         transforms.ToTensor(),
         transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
     ])

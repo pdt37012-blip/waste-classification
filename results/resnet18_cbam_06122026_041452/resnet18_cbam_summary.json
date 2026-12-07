@@ -1,0 +1,11 @@
+{
+  "model": "resnet18_cbam",
+  "run_name": "resnet18_cbam_06122026_041452",
+  "epochs_completed": 71,
+  "best_validation_accuracy": 0.9313984168865436,
+  "best_accuracy_epoch": 31,
+  "best_validation_loss": 0.23954817448253682,
+  "best_loss_epoch": 29,
+  "total_training_time_minutes": 42.09547705675001,
+  "best_checkpoint": "/kaggle/working/waste-classification/models/resnet18_cbam_06122026_041452/resnet18_cbam_best_model.pt"
+}

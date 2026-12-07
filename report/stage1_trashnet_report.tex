@@ -1,0 +1,324 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage[section]{placeins}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  citecolor=black,
+  pdftitle={Báo cáo Giai đoạn 1 (TrashNet) -- Phân loại rác thải tái chế với ResNet-18 và Attention}
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\setlength{\emergencystretch}{2.5em}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcommand{\ProjectTitle}{Đánh giá Học chuyển giao và các cơ chế Attention (SMM, CBAM, ECA, SE) trên nền ResNet-18 cho bài toán phân loại rác thải TrashNet (Giai đoạn 1)}
+\newcommand{\ReportDate}{07/12/2026}
+
+\begin{document}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\refname}{Tài liệu tham khảo}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\Large Báo cáo Thực nghiệm Giai đoạn 1 (Stage 1 -- TrashNet)\par}
+  \vspace{1.2cm}
+  {\Huge\bfseries \ProjectTitle\par}
+  \vspace{1.5cm}
+  \begin{tabular}{>{\bfseries}p{0.28\textwidth}p{0.58\textwidth}}
+    Bài toán & Phân loại hình ảnh rác thải tái chế ($C = 6$ lớp) \\
+    Bộ dữ liệu & TrashNet (2.527 ảnh, chia phân tầng 70/30) \\
+    Độ phân giải chuẩn & $256 \times 256 \times 3$ (RGB) \\
+    Mã nguồn & \texttt{src/models/resnet18.py}, \texttt{src/training/}, \texttt{src/evaluation/} \\
+    Ngày tổng hợp & \ReportDate \\
+  \end{tabular}
+  \vfill
+\end{titlepage}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\newpage
+
+\section{Tóm tắt thực nghiệm Giai đoạn 1}
+
+Báo cáo này tổng hợp toàn bộ kết quả nghiên cứu thực nghiệm \textbf{Giai đoạn 1 (Stage 1)} trên bộ dữ liệu chuẩn \textbf{TrashNet} (2.527 ảnh, 6 lớp: \textit{Cardboard, Glass, Metal, Paper, Plastic, Trash}) với quy trình chuẩn hóa tại \texttt{src/}. Nghiên cứu tập trung đánh giá tác động của Học chuyển giao (\textit{Scratch, Frozen, Fine-tune}), các mô-đun Attention hiện đại (\textbf{SMM}, \textbf{CBAM}, \textbf{ECA-Net}, \textbf{SE}) chèn tại \texttt{layer3} hoặc \texttt{layer4} của ResNet-18, cùng vai trò quyết định của \textbf{khởi tạo đồng nhất (Zero/Identity Initialization)} so với \textbf{khởi tạo Kaiming Normal} và lịch điều chỉnh tốc độ học (\texttt{ReduceLROnPlateau} + \texttt{EarlyStopping} so với \texttt{StepLR}).
+
+Toàn bộ thí nghiệm chính của Giai đoạn 1 sử dụng phép chia phân tầng 70/30 (\texttt{seed = 2826}, \texttt{validation\_ratio = 0,3}, \texttt{test\_ratio = 0,0}) cho \textbf{1.768 ảnh huấn luyện} và \textbf{759 ảnh kiểm định} ở độ phân giải $256 \times 256 \times 3$, \texttt{batch\_size = 95}, bộ tối ưu \texttt{SGD} ($\beta = 0{,}9$, $\lambda = 10^{-4}$). Các kết quả chính đạt được:
+\begin{enumerate}[leftmargin=1.5em,itemsep=0.2em]
+  \item \textbf{Bước nhảy vọt từ Khởi tạo Identity + Lịch học thích nghi:} Ở cấu hình cũ (khởi tạo Kaiming Normal, \texttt{ft\_lr = 1e-4}, \texttt{StepLR} cố định 300 epoch), các biến thể ResNet-18 chỉ đạt \textbf{87,48\%--89,06\%} Validation Accuracy. Khi chuyển sang khởi tạo Identity ($2\sigma(0) = 1{,}0$) kết hợp \texttt{ft\_lr = 0,01}, \texttt{ReduceLROnPlateau(patience=15)} và \texttt{EarlyStopping(patience=40)}, hiệu năng tăng đồng loạt lên \textbf{92,36\%--94,07\%} và hội tụ chỉ sau \textbf{59--110 epoch}.
+  \item \textbf{Mô hình dẫn đầu toàn diện -- \texttt{resnet18\_cbam} (\texttt{layer4}):} Dù \texttt{resnet18\_smm} (\texttt{layer3}) đạt Validation Accuracy cao nhất là \textbf{94,07\%} (Macro F1: 0,9287), \texttt{resnet18\_cbam} (\texttt{layer4}) đạt \textbf{93,94\%} Accuracy (chỉ kém 1 ảnh trên 759 mẫu) nhưng sở hữu \textbf{Macro F1 cao nhất (0,9364)}, \textbf{Val Loss thấp nhất (0,2390)}, \textbf{ECE thấp nhất (0,0339)} và đặc biệt vượt trội ở lớp thiểu số \textit{Trash} (F1 = \textbf{0,9176}, Recall = 95,12\% so với 85,37\% của SMM).
+  \item \textbf{Ý nghĩa thống kê (McNemar):} Cả \texttt{CBAM (L4)} ($p = 9{,}64 \times 10^{-8}$) và \texttt{Fine-tune} ($p = 8{,}15 \times 10^{-7}$) đều vượt trội có ý nghĩa thống kê rất cao so với \texttt{Scratch} (87,48\%), và \texttt{Scratch} vượt trội so với \texttt{Frozen} (82,35\%, $p = 1{,}07 \times 10^{-3}$). Giữa top 3 mô hình (\texttt{SMM L3}, \texttt{CBAM L4}, \texttt{Fine-tune}), sai khác 1--3 ảnh trên $N=759$ chưa đạt ngưỡng ý nghĩa thống kê ($p > 0{,}66$).
+\end{enumerate}
+
+\section{Bài toán, dữ liệu và thách thức của TrashNet}
+
+\subsection{Phát biểu bài toán}
+Bài toán phân loại rác thải tái chế được mô hình hóa dưới dạng phân loại ảnh đơn nhãn đa lớp với $C = 6$ danh mục rời rạc $\mathcal{Y} = \{\texttt{cardboard}, \texttt{glass}, \texttt{metal}, \texttt{paper}, \texttt{plastic}, \texttt{trash}\}$. Với mỗi ảnh đầu vào $x \in \mathbb{R}^{3 \times 256 \times 256}$, mạng nơ-ron $f_\theta$ xuất ra vector logit và phân phối xác suất hậu nghiệm:
+\begin{equation}
+  p_\theta(x) = \mathrm{Softmax}\!\big(f_\theta(x)\big) \in \Delta^{5}, \qquad \hat{y} = \arg\max_{c \in \mathcal{Y}} p_\theta^{(c)}(x)
+\end{equation}
+Mục tiêu huấn luyện là tối thiểu hóa hàm mất mát Cross-Entropy kèm chính quy hóa $L_2$ ($\lambda = 10^{-4}$) trên tập huấn luyện.
+
+\subsection{Đặc điểm bộ dữ liệu TrashNet (Stage 1)}
+Bộ dữ liệu TrashNet gốc \cite{yang2016trashnet} tại \texttt{data/raw/trashnet} gồm \textbf{2.527 ảnh} chụp đơn vật thể trên nền trắng đồng nhất. Dữ liệu được chia phân tầng (\texttt{stratified split}) theo tỷ lệ 70/30 với \texttt{seed = 2826} bởi mô-đun \texttt{src/data/dataset.py} thành \textbf{1.768 ảnh Train} và \textbf{759 ảnh Validation} (Bảng \ref{tab:trashnet_dist}).
+
+\begin{table}[!ht]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\caption{Phân bố 6 lớp trong bộ dữ liệu TrashNet (Stage 1, tổng 2.527 ảnh, tỷ lệ chia 70/30).}
+\label{tab:trashnet_dist}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Lớp} & \textbf{Tổng số ảnh} & \textbf{Tỷ lệ (\%)} & \textbf{Train (70\%)} & \textbf{Validation (30\%)} \\
+\midrule
+\texttt{paper}     & 594 & 23,51\% & 416 & 178 \\
+\texttt{glass}     & 501 & 19,83\% & 350 & 151 \\
+\texttt{plastic}   & 482 & 19,07\% & 337 & 145 \\
+\texttt{metal}     & 410 & 16,22\% & 287 & 123 \\
+\texttt{cardboard} & 403 & 15,95\% & 282 & 121 \\
+\texttt{trash}     & 137 &  5,42\% &  96 &  41 \\
+\midrule
+\textbf{Tổng cộng} & \textbf{2.527} & \textbf{100,00\%} & \textbf{1.768} & \textbf{759} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thách thức lớn nhất của TrashNet là \textbf{quy mô nhỏ} (1.768 mẫu học) và \textbf{mất cân bằng lớp nghiêm trọng}: lớp đa số \textit{Paper} (594 ảnh) gấp \textbf{$4{,}34\times$} lớp thiểu số \textit{Trash} (137 ảnh, chỉ 41 ảnh Validation). Ngoài ra, sự tương đồng quang học giữa \textit{Plastic} và \textit{Glass} (phản xạ ánh sáng, độ trong suốt) cũng là nguồn gây nhầm lẫn chính.
+
+\section{Phương pháp và kiến trúc mô hình}
+
+\subsection{Tiền xử lý và tăng cường dữ liệu}
+Pipeline biến đổi ảnh trong \texttt{src/data/dataset.py} chuẩn hóa đầu vào về $256 \times 256 \times 3$ theo thống kê ImageNet ($\mu = [0{,}485, 0{,}456, 0{,}406]$, $\sigma = [0{,}229, 0{,}224, 0{,}225]$). Tập Train áp dụng tăng cường dữ liệu trực tuyến gồm cắt ngẫu nhiên tỷ lệ (\texttt{RandomResizedCrop}, sau này điều chỉnh \texttt{scale = (0,7, 1,0)} để tránh mất đặc trưng vật thể), lật ngang/dọc ngẫu nhiên và biến đổi màu sắc nhẹ; tập Validation chỉ resize và chuẩn hóa.
+
+\subsection{Các biến thể ResNet-18 và cơ chế Attention}
+Nền tảng là \textbf{ResNet-18} \cite{he2016deep} (11.179.590 tham số với đầu ra 6 lớp), cài đặt tại \texttt{src/models/resnet18.py} với lớp bọc \texttt{AttentionBasicBlock} chèn mô-đun chú ý sau \texttt{bn2} trước phép cộng kết nối tắt (\textit{skip connection}) tại hai khối \texttt{BasicBlock} của \texttt{layer3} ($c=256$, bản đồ $16\times 16$) hoặc \texttt{layer4} ($c=512$, bản đồ $8\times 8$):
+\begin{itemize}[leftmargin=1.5em,itemsep=0.2em]
+  \item \textbf{Baseline Học chuyển giao:} \texttt{resnet18\_scratch} (khởi tạo ngẫu nhiên), \texttt{resnet18\_frozen} (đóng băng backbone ImageNet, chỉ huấn luyện lớp \texttt{fc} gồm 3.078 tham số), và \texttt{resnet18\_fine\_tune} (tinh chỉnh toàn bộ mạng từ trọng số ImageNet-1K).
+  \item \textbf{SMM (Self-Monitoring Module):} Tính ma trận tương quan không gian toàn cục qua 3 nhánh tích chập $1\times 1$ ($\gamma, \phi, \eta$ với tỷ lệ giảm kênh $r=16$) kết hợp trọng số kênh CWB. Gắn tại \texttt{layer3} thêm +32.768 tham số (11.212.358); gắn tại \texttt{layer4} thêm +131.072 tham số (11.310.662).
+  \item \textbf{CBAM (Convolutional Block Attention Module) \cite{woo2018cbam}:} Kết hợp tuần tự nhánh Channel Attention (AvgPool + MaxPool qua MLP chia sẻ, $r=16$) và Spatial Attention (tích chập $7\times 7$). Gắn tại \texttt{layer3} thêm +16.580 tham số (11.196.170); gắn tại \texttt{layer4} thêm +65.732 tham số (11.245.322).
+  \item \textbf{ECA-Net (Efficient Channel Attention) \cite{wang2020eca}:} Dùng tích chập 1D thích nghi kích thước $k=5$ trên kênh không giảm chiều, chỉ thêm +10 tham số (11.179.600).
+  \item \textbf{SE (Squeeze-and-Excitation) \cite{hu2018se}:} Tái trọng số kênh bằng AvgPool + MLP ($r=16$), thêm +16.384 tham số tại \texttt{layer3} (11.195.974).
+\end{itemize}
+
+\subsection{Khởi tạo Identity ($2\sigma(0)=1{,}0$) vs. Khởi tạo Kaiming Normal}
+Điểm then chốt trong \texttt{src/models/resnet18.py} là khởi tạo trọng số lớp tuyến tính/tích chập cuối cùng của mỗi mô-đun Attention bằng $0$ kết hợp hàm kích hoạt nhân đôi $\omega = 2 \cdot \sigma(z)$:
+\begin{equation}
+  \omega\big|_{z=0} = 2 \cdot \frac{1}{1 + e^0} = 1{,}0 \implies \mathrm{Attention}(F) = F \odot \mathbf{1} = F
+\end{equation}
+Nhờ tính chất \textit{Identity} tại Epoch 0, phân phối đặc trưng tiền huấn luyện ImageNet được bảo toàn nguyên vẹn. Ngược lại, khi khởi tạo ngẫu nhiên theo \textbf{Kaiming Normal}, trọng số ngẫu nhiên phá vỡ phân phối tiền huấn luyện ngay từ Epoch 0 (đặc biệt nghiêm trọng ở \texttt{CBAM @ layer4} với 65.732 tham số nằm sát đầu phân loại \texttt{fc}), làm mô hình kẹt ở mức $<90\%$.
+
+\section{Kết quả thực nghiệm và thảo luận}
+
+\subsection{Tổng hợp kết quả các cấu hình trên Stage 1 ($N = 759$)}
+
+Bảng \ref{tab:stage1_identity} trình bày kết quả các mô hình ở cấu hình chuẩn hóa mới (khởi tạo Identity, \texttt{ReduceLROnPlateau(patience=15)}, \texttt{EarlyStopping(patience=40)}, \texttt{batch\_size = 95}), đối sánh cùng 2 mốc baseline \texttt{Scratch} và \texttt{Frozen}. Bảng \ref{tab:stage1_kaiming} tổng hợp nhóm thử nghiệm cấu hình cũ (Kaiming Normal, \texttt{StepLR(90, 0,1)} cố định 300 epoch, \texttt{ft\_lr = 1e-4}). Hình \ref{fig:stage1_kaiming_vs_identity} trực quan hóa bước nhảy hiệu năng giữa hai cấu hình.
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Kết quả thực nghiệm Stage 1 (TrashNet, $256\times 256$, $N=759$) với cấu hình mới (Identity-init + EarlyStopping) và các Baseline. Số liệu ECE, MCE, Macro F1 đo trực tiếp từ checkpoint tốt nhất.}
+\label{tab:stage1_identity}
+\begin{tabular}{@{}P{0.25\textwidth}ccccccc@{}}
+\toprule
+\textbf{Mô hình (Vị trí Layer)} & \textbf{Epochs} & \textbf{Best Ep} & \textbf{Val Loss} & \textbf{Val Acc} & \textbf{Macro F1} & \textbf{ECE / MCE} & \textbf{Sai $\ge 99\%$} \\
+\midrule
+\texttt{resnet18\_smm} (\texttt{layer3})       &  80 & 40 & 0,2727 & \textbf{94,07\%} & 0,9287 & 0,0387 / 0,5528 & 14 \\
+\texttt{resnet18\_cbam} (\texttt{layer4})      & 110 & 70 & \textbf{0,2390} & 93,94\% & \textbf{0,9364} & \textbf{0,0339} / 0,5477 & 10 \\
+\texttt{resnet18\_fine\_tune}                  &  72 & 32 & 0,2640 & 93,68\% & 0,9262 & 0,0405 / \textbf{0,3240} & 10 \\
+\texttt{resnet18\_cbam} (\texttt{layer3})      &  93 & 53 & 0,2871 & 93,54\% & 0,9233 & 0,0369 / 0,6500 & 12 \\
+\texttt{resnet18\_smm} (\texttt{layer4})       &  59 & 19 & 0,2926 & 93,28\% & 0,9203 & 0,0385 / 0,4421 &  9 \\
+\texttt{resnet18\_smm} (\texttt{layer3}, \texttt{ft\_lr=1e-4}) & 67 & 27 & 0,2994 & 92,49\% & --- & --- & --- \\
+\texttt{resnet18\_eca} (\texttt{layer4})       &  72 & 32 & 0,3337 & 92,36\% & 0,9075 & 0,0553 / 0,4382 & 14 \\
+\midrule
+\texttt{resnet18\_scratch} (không pretrained)  & 300 & 270 & 0,4578 & 87,48\% & 0,8603 & 0,0621 / 0,6222 &  7 \\
+\texttt{resnet18\_frozen} (chỉ train \texttt{fc}) & 300 &  76 & 0,5377 & 82,35\% & 0,7978 & 0,0548 / 0,2979 &  2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Kết quả nhóm thử nghiệm cấu hình cũ trên Stage 1 (Kaiming Normal, \texttt{StepLR(90, 0,1)} cố định 300 epoch, \texttt{ft\_lr = 0,0001}).}
+\label{tab:stage1_kaiming}
+\begin{tabular}{@{}P{0.34\textwidth}ccccc@{}}
+\toprule
+\textbf{Mô hình (Vị trí Layer)} & \textbf{Best Ep / Tổng Ep} & \textbf{Val Loss} & \textbf{Val Acc} & \textbf{Macro F1} & \textbf{Ghi chú} \\
+\midrule
+\texttt{resnet18\_cbam} (\texttt{layer3})       & 132 / 300 & 0,4287 & \textbf{89,06\%} & 0,8783 & --- \\
+\texttt{resnet18\_smm} (\texttt{layer3})        &  95 / 300 & 0,5521 & 88,93\% & --- & \texttt{scale=(0,7, 1)} \\
+\texttt{resnet18\_eca} (\texttt{layer4})        & 246 / 300 & \textbf{0,3985} & 88,80\% & 0,8786 & --- \\
+\texttt{resnet18\_fine\_tune}                   & 139 / 300 & 0,4027 & 88,54\% & 0,8653 & --- \\
+\texttt{resnet18\_smm\_layer4} (\texttt{layer4})& 290 / 300 & 0,4257 & 88,54\% & \textbf{0,8787} & --- \\
+\texttt{resnet18\_smm} (\texttt{layer3})        & 176 / 300 & 0,4535 & 88,27\% & --- & --- \\
+\texttt{resnet18\_se} (\texttt{layer3})         & 187 / 300 & 0,4244 & 88,14\% & --- & --- \\
+\texttt{resnet18\_cbam} (\texttt{layer4})       & 173 / 300 & 0,4553 & 87,75\% & --- & Nhiễu Kaiming ở \texttt{layer4} \\
+\texttt{resnet18\_smm} (\texttt{layer3})        & 141 / 300 & 0,9781 & 80,37\% & --- & Gray + Blur $\to$ RGB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.92\textwidth]{stage1_figures/stage1_kaiming_vs_identity.png}
+  \caption{So sánh Validation Accuracy giữa cấu hình cũ (Kaiming Normal + \texttt{StepLR}, \texttt{ft\_lr=1e-4}) và cấu hình mới (Identity-init + \texttt{ReduceLROnPlateau/EarlyStopping}, \texttt{ft\_lr=1e-2}).}
+  \label{fig:stage1_kaiming_vs_identity}
+\end{figure}
+
+\FloatBarrier
+\subsection{Động thái hội tụ và phân tích ảnh hưởng của Layer3 vs. Layer4}
+
+Hình \ref{fig:stage1_convergence} cho thấy các mô hình dùng khởi tạo Identity + \texttt{ft\_lr = 0,01} hội tụ cực nhanh trong 40--70 epoch đầu, khác hẳn đường cong dao động mạnh của \texttt{Scratch} ở 60 epoch đầu tiên. Phân tích sâu hai hiện tượng đáng chú ý từ Bảng \ref{tab:stage1_identity} và \ref{tab:stage1_kaiming}:
+\begin{itemize}[leftmargin=1.5em,itemsep=0.2em]
+  \item \textbf{Nghịch đảo thứ tự \texttt{layer3} vs. \texttt{layer4} ở CBAM:} Với Kaiming Normal, \texttt{CBAM @ layer3} (89,06\%) cao hơn \texttt{layer4} (87,75\%) do 65.732 tham số ngẫu nhiên ở \texttt{layer4} gây nhiễu trực tiếp trước lớp \texttt{fc}. Khi dùng khởi tạo Identity và fine-tune toàn phần (\texttt{ft\_lr = 0,01}), \texttt{CBAM @ layer4} không bị sốc khởi tạo, tận dụng dung lượng lớn hơn trên 512 kênh ngữ nghĩa để đạt \textbf{93,94\%} và \textbf{Val Loss thấp nhất (0,2390)}.
+  \item \textbf{Tác động của tiền xử lý màu sắc ở SMM:} Lần chạy thử chuyển ảnh sang xám + làm mờ rồi mới chuyển lại RGB (\texttt{summary2}) làm SMM tụt xuống \textbf{80,37\%}, khẳng định thông tin sắc độ (ví dụ ánh kim, độ trong suốt của thủy tinh/nhựa, màu nâu bìa) là đặc trưng sống còn trong phân loại rác.
+  \item \textbf{Kiểm định cặp McNemar:} Trên 759 mẫu Validation, \texttt{CBAM (L4)} vượt \texttt{Scratch} rất có ý nghĩa thống kê ($b=65, c=16, \chi^2_{\mathrm{cc}} = 28{,}44, p = 9{,}64 \times 10^{-8}$), tương tự \texttt{Fine-tune} vượt \texttt{Scratch} ($p = 8{,}15 \times 10^{-7}$). Tuy nhiên giữa \texttt{SMM (L3)}, \texttt{CBAM (L4)} và \texttt{Fine-tune}, độ chênh 1--3 ảnh cho $p \in [0{,}66;\, 1{,}00]$, phản ánh giới hạn kích thước mẫu $N=759$ (khoảng bất định nhị thức $\approx \pm 1{,}7\%$ ở mức 94\%).
+\end{itemize}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{stage1_figures/stage1_convergence.png}
+  \caption{Đường cong hội tụ Validation Accuracy (trái) và Validation Loss (phải) trong 120 epoch đầu trên TrashNet Stage 1.}
+  \label{fig:stage1_convergence}
+\end{figure}
+
+\FloatBarrier
+\subsection{Phân tích từng lớp, ma trận nhầm lẫn và lớp thiểu số Trash}
+
+Bảng \ref{tab:stage1_per_class} và Hình \ref{fig:stage1_per_class_f1} trình bày chi tiết Precision, Recall và F1-score của 6 lớp; Hình \ref{fig:stage1_cms} minh họa ma trận nhầm lẫn của hai mô hình dẫn đầu là \texttt{resnet18\_cbam (layer4)} và \texttt{resnet18\_smm (layer3)}.
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Hiệu năng chi tiết theo từng lớp trên tập Validation Stage 1 ($N = 759$).}
+\label{tab:stage1_per_class}
+\begin{tabular}{llccccccc}
+\toprule
+\textbf{Mô hình} & \textbf{Chỉ số} & \textbf{Cardboard} & \textbf{Glass} & \textbf{Metal} & \textbf{Paper} & \textbf{Plastic} & \textbf{Trash} & \textbf{Macro Avg} \\
+\midrule
+\textit{Support ($N_c$)} & Số mẫu & 121 & 151 & 123 & 178 & 145 & 41 & \textit{Tổng: 759} \\
+\midrule
+\texttt{CBAM (layer4)} & Precision & 0,9658 & 0,9267 & \textbf{0,9355} & 0,9454 & \textbf{0,9433} & \textbf{0,8864} & \textbf{0,9338} \\
+                       & Recall    & 0,9339 & 0,9205 & 0,9431 & \textbf{0,9719} & 0,9172 & \textbf{0,9512} & \textbf{0,9396} \\
+                       & F1-score  & 0,9496 & 0,9236 & \textbf{0,9393} & 0,9584 & \textbf{0,9301} & \textbf{0,9176} & \textbf{0,9364} \\
+\midrule
+\texttt{SMM (layer3)}  & Precision & \textbf{0,9831} & 0,9333 & 0,9206 & \textbf{0,9719} & 0,9241 & 0,8333 & 0,9277 \\
+                       & Recall    & \textbf{0,9587} & 0,9272 & 0,9431 & \textbf{0,9719} & \textbf{0,9241} & 0,8537 & 0,9298 \\
+                       & F1-score  & \textbf{0,9707} & \textbf{0,9302} & 0,9317 & \textbf{0,9719} & 0,9241 & 0,8434 & 0,9287 \\
+\midrule
+\texttt{Fine-tune}     & Precision & 0,9748 & \textbf{0,9452} & 0,8864 & 0,9558 & 0,9429 & 0,8537 & 0,9264 \\
+                       & Recall    & \textbf{0,9587} & 0,9139 & \textbf{0,9512} & \textbf{0,9719} & 0,9103 & 0,8537 & 0,9266 \\
+                       & F1-score  & 0,9667 & 0,9293 & 0,9176 & 0,9638 & 0,9263 & 0,8537 & 0,9262 \\
+\midrule
+\texttt{ECA (layer4)}  & F1-score  & 0,9496 & 0,9251 & 0,9249 & 0,9438 & 0,9117 & 0,7901 & 0,9075 \\
+\texttt{Scratch}       & F1-score  & 0,9270 & 0,8428 & 0,8353 & 0,9392 & 0,8531 & 0,7640 & 0,8603 \\
+\texttt{Frozen}        & F1-score  & 0,9021 & 0,7908 & 0,7969 & 0,8754 & 0,8191 & 0,6024 & 0,7978 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.95\textwidth]{stage1_figures/stage1_per_class_f1.png}
+  \caption{So sánh F1-score theo từng lớp trên tập Validation TrashNet ($N=759$).}
+  \label{fig:stage1_per_class_f1}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.48\textwidth]{../results/resnet18_cbam_06122026_111303_analysis/confusion_matrix.png}
+  \hfill
+  \includegraphics[width=0.48\textwidth]{../results/resnet18_smm_06122026_090704_analysis/confusion_matrix.png}
+  \caption{Ma trận nhầm lẫn trên Validation Stage 1 ($N=759$): \texttt{CBAM (layer4)} (trái, Acc 93,94\%, Macro F1 0,9364) và \texttt{SMM (layer3)} (phải, Acc 94,07\%, Macro F1 0,9287).}
+  \label{fig:stage1_cms}
+\end{figure}
+
+Điểm nổi bật nhất là \textbf{hiệu năng trên lớp thiểu số \textit{Trash} (41 mẫu)}: \texttt{CBAM (layer4)} nhận diện đúng tới \textbf{39/41 mẫu (Recall 95,12\%, F1 0,9176)}, vượt xa \texttt{Fine-tune} (0,8537), \texttt{SMM (layer3)} (0,8434), \texttt{Scratch} (0,7640) và \texttt{Frozen} (0,6024). Ngược lại, \texttt{SMM (layer3)} rất mạnh ở các lớp đa số như \textit{Paper} (0,9719) và \textit{Cardboard} (0,9707).
+
+\FloatBarrier
+\subsection{Chi phí suy luận CPU và Phân tích định tính Grad-CAM}
+
+Đo kiểm độ trễ suy luận trên CPU với kích thước ảnh $1 \times 3 \times 256 \times 256$ (trung vị 30 lần chạy) cho thấy các mô-đun Attention bổ sung rất ít chi phí tính toán:
+\begin{itemize}[leftmargin=1.5em,itemsep=0.15em]
+  \item \texttt{resnet18\_fine\_tune}: 11.179.590 tham số -- \textbf{32,19 ms/ảnh}.
+  \item \texttt{resnet18\_eca (L3)}: 11.179.600 tham số -- \textbf{32,29 ms/ảnh} ($+0{,}3\%$).
+  \item \texttt{resnet18\_cbam (L4)}: 11.245.322 tham số -- \textbf{33,47 ms/ảnh} ($+4{,}0\%$), và \texttt{cbam (L3)}: \textbf{33,67 ms/ảnh}.
+  \item \texttt{resnet18\_smm (L3)}: 11.212.358 tham số -- \textbf{34,00 ms/ảnh} ($+5{,}6\%$), và \texttt{smm (L4)}: \textbf{34,45 ms/ảnh} ($+7{,}0\%$).
+\end{itemize}
+
+Về mặt giải thích trực quan, Hình \ref{fig:stage1_gradcam} minh họa bản đồ nhiệt Grad-CAM của \texttt{resnet18\_cbam (layer4)} trên các mẫu dự đoán đúng và dự đoán sai tiêu biểu. Ở các ca đúng (\texttt{plastic300}, \texttt{cardboard388}), vùng kích hoạt tập trung chính xác lên thân chai nhựa và bề mặt hộp carton. Ở các ca sai tự tin cao (\texttt{cardboard294}, \texttt{metal91}), mô hình vẫn bị ảnh hưởng bởi góc chụp cận cảnh bề mặt phẳng hoặc ánh phản xạ kim loại/thủy tinh (toàn tập có 10 lỗi có Softmax $\ge 99\%$ trên \texttt{CBAM L4}).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.45\textwidth]{../results/resnet18_cbam_06122026_111303_analysis/most_confident_correct_1_plastic300.png}
+  \hfill
+  \includegraphics[width=0.45\textwidth]{../results/resnet18_cbam_06122026_111303_analysis/most_confident_incorrect_1_cardboard294.png}
+  \caption{Minh họa Grad-CAM của \texttt{resnet18\_cbam (layer4)}: ca dự đoán đúng tự tin cao (trái, \texttt{plastic300}) và ca dự đoán sai tự tin cao (phải, \texttt{cardboard294}).}
+  \label{fig:stage1_gradcam}
+\end{figure}
+
+\section{Kết luận Giai đoạn 1 và khuyến nghị}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=0.2em]
+  \item \textbf{Lựa chọn mô hình tối ưu cho Stage 1:} \textbf{\texttt{resnet18\_cbam} (\texttt{layer4})} là lựa chọn cân bằng và toàn diện nhất để chuyển giao sang ứng dụng hoặc làm nền tảng cho Giai đoạn 2, nhờ đạt \textbf{Macro F1 cao nhất (0,9364)}, \textbf{Val Loss thấp nhất (0,2390)}, \textbf{ECE thấp nhất (0,0339)} và giữ vững hiệu năng trên lớp thiểu số \textit{Trash} (\textbf{0,9176}), trong khi độ trễ CPU chỉ tăng nhẹ lên 33,47 ms/ảnh. Nếu ưu tiên tuyệt đối Accuracy tổng thể (94,07\%) hoặc hướng tiếp cận không gian toàn cục, \texttt{resnet18\_smm (layer3)} là phương án thay thế sát sao.
+  \item \textbf{Bài học kỹ thuật cốt lõi:} Khởi tạo Identity ($2\sigma(0)=1{,}0$) là điều kiện bắt buộc khi chèn khối Attention vào mạng Pretrained, giúp tránh phá hủy biểu diễn ImageNet và mở khóa hiệu năng $>92\%$ trong chưa đầy 110 epoch.
+  \item \textbf{Giới hạn Giai đoạn 1 và hướng tiếp theo:} Toàn bộ chỉ số Stage 1 được đánh giá trên tập Validation ($N=759$) dùng để chọn checkpoint (chưa có held-out Test độc lập) và kích thước lớp \textit{Trash} còn nhỏ (41 mẫu). Do đó, \textbf{Giai đoạn 2} cần mở rộng dữ liệu đa nguồn, lọc trùng lặp và tách tập held-out Test độc lập để kiểm chứng năng lực tổng quát hóa ngoài thực tế.
+\end{enumerate}
+
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\begingroup
+\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{0.15em}
+
+\bibitem{yang2016trashnet}
+G.~Thung and M.~Yang, ``Classification of trash for recyclability status,'' \emph{CS229 Project Report, Stanford University}, 2016.
+
+\bibitem{he2016deep}
+K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep residual learning for image recognition,'' in \emph{CVPR}, 2016, pp. 770--778.
+
+\bibitem{woo2018cbam}
+S.~Woo, J.~Park, J.-Y.~Lee, and I.~S.~Kweon, ``CBAM: Convolutional block attention module,'' in \emph{ECCV}, 2018, pp. 3--19.
+
+\bibitem{wang2020eca}
+Q.~Wang, B.~Wu, P.~Zhu, P.~Li, W.~Zuo, and Q.~Hu, ``ECA-Net: Efficient channel attention for deep convolutional neural networks,'' in \emph{CVPR}, 2020, pp. 11534--11542.
+
+\bibitem{hu2018se}
+J.~Hu, L.~Shen, and G.~Sun, ``Squeeze-and-excitation networks,'' in \emph{CVPR}, 2018, pp. 7132--7141.
+
+\bibitem{selvaraju2017grad}
+R.~R.~Selvaraju et al., ``Grad-CAM: Visual explanations from deep networks via gradient-based localization,'' in \emph{ICCV}, 2017, pp. 618--626.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

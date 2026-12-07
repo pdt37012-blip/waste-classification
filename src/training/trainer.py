@@ -6,8 +6,9 @@ from typing import Any
 import torch
 from torch import nn
 from torch.optim import SGD
-from torch.optim.lr_scheduler import StepLR
+from torch.optim.lr_scheduler import ReduceLROnPlateau
 from torch.utils.data import DataLoader
+
 
 @dataclass
 class EpochResult:
@@ -15,46 +16,83 @@ class EpochResult:
     targets: list[int]
     predictions: list[int]
 
+
+PRETRAINED_FINE_TUNE_MODELS = (
+    "resnet18_fine_tune",
+    "resnet18_smm",
+    "resnet18_eca",
+    "resnet18_cbam",
+)
+
+
+class EarlyStop:
+    """Track validation accuracy and stop after consecutive non-improving epochs."""
+
+    def __init__(self, patience: int = 40, min_delta: float = 0.0) -> None:
+        self.patience = patience
+        self.min_delta = min_delta
+        self.best_score = -float("inf")
+        self.counter = 0
+
+    def step(self, val_acc: float) -> bool:
+        if val_acc > self.best_score + self.min_delta:
+            self.best_score = val_acc
+            self.counter = 0
+            return False
+
+        self.counter += 1
+        print(
+            f"--> [EarlyStop] Đã {self.counter}/{self.patience} epoch liên tiếp "
+            "Val Acc không tăng."
+        )
+        return self.counter >= self.patience
+
+
 class Trainer:
-    def __init__(self, model, device, cfg) -> None:
+    def __init__(self, model: nn.Module, device: torch.device, cfg: dict[str, Any]) -> None:
         self.model = model.to(device)
         self.device = device
         self.cfg = cfg
         self.criterion = nn.CrossEntropyLoss()
 
         tr_cfg = cfg["training"]
-        model_name = cfg["model"]["name"]
+        self.model_name = cfg["model"]["name"]
+        self.is_pretrained_ft = self.model_name in PRETRAINED_FINE_TUNE_MODELS
 
-        # Nếu là resnet18_fine_tune: áp dụng Differential Learning Rate
-        if model_name == "resnet18_fine_tune":
+        # Áp dụng differential learning rate cho các mô hình pretrained.
+        if self.is_pretrained_ft:
             backbone_params = []
-            head_params = []
+            new_module_params = []
 
             for name, param in self.model.named_parameters():
-                if param.requires_grad:
-                    if name.startswith("fc."):
-                        head_params.append(param) #lưu tham số lớp cuối
-                    else:
-                        backbone_params.append(param) #lưu tham số các lớp trong
+                if not param.requires_grad:
+                    continue
+                clean_name = name.removeprefix("module.")
+                if (
+                    clean_name.startswith("fc.")
+                    or ".smm." in clean_name
+                    or ".attention." in clean_name
+                ):
+                    new_module_params.append(param)
+                else:
+                    backbone_params.append(param)
 
-            param_groups = [ # các lớp bên trong để lr thấp hơn
+            self.backbone_params = backbone_params
+            param_groups = [
                 {
                     "params": backbone_params,
                     "lr": float(tr_cfg["fine_tune_learning_rate"]),
                 },
                 {
-                    "params": head_params,
+                    "params": new_module_params,
                     "lr": float(tr_cfg["learning_rate"]),
                 },
             ]
-
         else:
-            trainable_params = []
-
-            for param in self.model.parameters():
-                if param.requires_grad:
-                    trainable_params.append(param)
-
+            self.backbone_params = []
+            trainable_params = [
+                param for param in self.model.parameters() if param.requires_grad
+            ]
             param_groups = [
                 {
                     "params": trainable_params,
@@ -62,29 +100,50 @@ class Trainer:
                 }
             ]
 
-        self.optimizer = SGD(param_groups, momentum=float(tr_cfg["momentum"]),weight_decay=float(tr_cfg["weight_decay"]))
-        self.scheduler = StepLR(self.optimizer,step_size=int(tr_cfg["lr_decay_step"]),
-            gamma=float(tr_cfg["lr_decay_factor"])) # giảm lr sau mỗi 90 epoch
+        self.optimizer = SGD(
+            param_groups,
+            momentum=float(tr_cfg["momentum"]),
+            weight_decay=float(tr_cfg["weight_decay"]),
+        )
+        self.scheduler = ReduceLROnPlateau(
+            self.optimizer,
+            mode="max",
+            factor=float(tr_cfg["lr_decay_factor"]),
+            patience=int(tr_cfg["lr_patience"]),
+            min_lr=1e-6,
+        )
 
     def get_current_lr(self) -> float:
         return self.optimizer.param_groups[-1]["lr"]
 
-    def step_scheduler(self) -> None:
-        self.scheduler.step()
+    def step_scheduler(self, val_acc: float) -> None:
+        old_lr = self.get_current_lr()
+        self.scheduler.step(val_acc)
+        new_lr = self.get_current_lr()
+        if new_lr < old_lr:
+            print(
+                f"--> [Scheduler] Val Acc không tăng sau "
+                f"{self.scheduler.patience} epoch! Giảm LR: "
+                f"{old_lr:.6f} -> {new_lr:.6f}"
+            )
 
-    def train_epoch(self, dataloader) -> EpochResult:
+    def train_epoch(self, dataloader: DataLoader) -> EpochResult:
         self.model.train()
+
         total_loss = 0.0
         all_targets: list[int] = []
         all_predictions: list[int] = []
+
         for images, labels in dataloader:
-            images = images.to(self.device)
-            labels = labels.to(self.device)
-            self.optimizer.zero_grad()
+            images = images.to(self.device, non_blocking=True)
+            labels = labels.to(self.device, non_blocking=True)
+
+            self.optimizer.zero_grad(set_to_none=True)
             logits = self.model(images)
             loss = self.criterion(logits, labels)
             loss.backward()
             self.optimizer.step()
+
             total_loss += loss.item() * images.size(0)
             preds = logits.argmax(dim=1)
             all_targets.extend(labels.cpu().tolist())
@@ -94,15 +153,16 @@ class Trainer:
         return EpochResult(avg_loss, all_targets, all_predictions)
 
     @torch.no_grad()
-    def evaluate(self, dataloader) -> EpochResult:
+    def evaluate(self, dataloader: DataLoader) -> EpochResult:
         self.model.eval()
         total_loss = 0.0
         all_targets: list[int] = []
         all_predictions: list[int] = []
 
         for images, labels in dataloader:
-            images = images.to(self.device)
-            labels = labels.to(self.device)
+            images = images.to(self.device, non_blocking=True)
+            labels = labels.to(self.device, non_blocking=True)
+
             logits = self.model(images)
             loss = self.criterion(logits, labels)
             total_loss += loss.item() * images.size(0)
@@ -113,10 +173,13 @@ class Trainer:
         avg_loss = total_loss / max(len(all_targets), 1)
         return EpochResult(avg_loss, all_targets, all_predictions)
 
-    def save_checkpoint(self, path, metadata) -> None:
+    def save_checkpoint(self, path: Path, metadata: dict[str, Any] | None = None) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
+        raw_model = self.model.module if isinstance(self.model, nn.DataParallel) else self.model
         payload = {
-            "model_state_dict": self.model.state_dict(),
+            "model_state_dict": raw_model.state_dict(),
+            "optimizer_state_dict": self.optimizer.state_dict(),
+            "scheduler_state_dict": self.scheduler.state_dict(),
             "metadata": metadata or {},
         }
         torch.save(payload, path)

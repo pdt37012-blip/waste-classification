@@ -1,0 +1,11 @@
+{
+  "model": "resnet18_eca",
+  "run_name": "resnet18_eca_05122026_132549",
+  "epochs_completed": 133,
+  "best_validation_accuracy": 0.9261213720316622,
+  "best_accuracy_epoch": 93,
+  "best_validation_loss": 0.32906497330810275,
+  "best_loss_epoch": 20,
+  "total_training_time_minutes": 81.57714980121666,
+  "best_checkpoint": "/kaggle/working/waste-classification/models/resnet18_eca_05122026_132549/resnet18_eca_best_model.pt"
+}

@@ -1,5 +1,7 @@
 {
   "seed": 2826,
+  "stage": 1,
+  "raw_data_dir": "D:\\Project\\Computer vision\\waste-classification\\data\\raw\\trashnet",
   "validation_ratio": 0.3,
   "test_ratio": 0.0,
   "classes": [

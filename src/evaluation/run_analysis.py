@@ -15,18 +15,28 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.data.dataset import build_dataloaders
 from src.evaluation.metrics import compute_metrics
 from src.explainability.gradcam import GradCAM
-from src.models.resnet18 import build_resnet18
-from src.training.utils import get_device, load_config
+from src.models.resnet18 import (
+    SUPPORTED_MODELS,
+    create_resnet18,
+    load_resnet18_state_dict,
+)
+from src.training.utils import configure_console_encoding, get_device, load_config
 
-def find_best_checkpoint(model_dir):
+def find_best_checkpoint(model_dir, model_name=None, stage=None):
     checkpoint_paths = sorted(model_dir.glob("*/*_best_model.pt"))
     if not checkpoint_paths:
         raise FileNotFoundError(f"Không tìm thấy checkpoint tốt nhất trong {model_dir}")
 
     candidates = []
     for checkpoint_path in checkpoint_paths:
-        checkpoint = torch.load(checkpoint_path, map_location="cpu")
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
         metadata = checkpoint.get("metadata", {})
+        if metadata.get("model") not in SUPPORTED_MODELS:
+            continue
+        if model_name is not None and metadata.get("model") != model_name:
+            continue
+        if stage is not None and metadata.get("stage", stage) != stage:
+            continue
         if "validation_accuracy" not in metadata:
             raise ValueError(
                 f"Checkpoint thiếu validation_accuracy: {checkpoint_path}"
@@ -35,6 +45,10 @@ def find_best_checkpoint(model_dir):
             (float(metadata["validation_accuracy"]), checkpoint_path)
         )
 
+    if not candidates:
+        raise FileNotFoundError(
+            f"Không tìm thấy checkpoint tốt nhất của mô hình được hỗ trợ trong {model_dir}"
+        )
     return max(candidates, key=lambda candidate: candidate[0])
 
 
@@ -142,53 +156,62 @@ def select_gradcam_examples(records, matrix, class_names):
 
 def save_gradcam_examples(model, transform, device, groups, output_dir, raw_data_dir):
     gradcam = GradCAM(model, model.layer4[-1])
-    for group_name, records in groups:
-        if not records:
-            print(f"Không có ảnh cho nhóm Grad-CAM: {group_name}")
-            continue
+    try:
+        for group_name, records in groups:
+            if not records:
+                print(f"Không có ảnh cho nhóm Grad-CAM: {group_name}")
+                continue
 
-        for index, record in enumerate(records, start=1):
-            with Image.open(record["path"]) as image_file:
-                image = image_file.convert("RGB")
-            input_tensor = transform(image).unsqueeze(0).to(device)
-            cam = gradcam.generate(input_tensor, class_idx=record["prediction"])
-            display_image = image.resize((cam.shape[1], cam.shape[0]))
+            for index, record in enumerate(records, start=1):
+                with Image.open(record["path"]) as image_file:
+                    image = image_file.convert("RGB")
+                input_tensor = transform(image).unsqueeze(0).to(device)
+                cam = gradcam.generate(input_tensor, class_idx=record["prediction"])
+                display_image = image.resize((cam.shape[1], cam.shape[0]))
 
-            figure, axis = plt.subplots(figsize=(6, 6))
-            axis.imshow(display_image)
-            axis.imshow(cam, cmap="jet", alpha=0.4)
-            axis.set_title(
-                f"Thực tế: {record['target_name']} | "
-                f"Dự đoán: {record['prediction_name']} "
-                f"({record['confidence']:.2%})\n"
-                f"Ảnh gốc: {record['path'].relative_to(raw_data_dir)}"
-            )
-            axis.axis("off")
-            figure.tight_layout()
-            output_path = output_dir / (
-                f"{group_name}_{index}_{record['path'].stem}.png"
-            )
-            figure.savefig(
-                output_path,
-                dpi=200,
-                bbox_inches="tight",
-            )
-            plt.close(figure)
-            print(f"Grad-CAM: {output_path} | Ảnh gốc: {record['path']}")
+                figure, axis = plt.subplots(figsize=(6, 6))
+                axis.imshow(display_image)
+                axis.imshow(cam, cmap="jet", alpha=0.4)
+                axis.set_title(
+                    f"Thực tế: {record['target_name']} | "
+                    f"Dự đoán: {record['prediction_name']} "
+                    f"({record['confidence']:.2%})\n"
+                    f"Ảnh gốc: {record['path'].relative_to(raw_data_dir)}"
+                )
+                axis.axis("off")
+                figure.tight_layout()
+                output_path = output_dir / (
+                    f"{group_name}_{index}_{record['path'].stem}.png"
+                )
+                figure.savefig(
+                    output_path,
+                    dpi=200,
+                    bbox_inches="tight",
+                )
+                plt.close(figure)
+                print(f"Grad-CAM: {output_path} | Ảnh gốc: {record['path']}")
+    finally:
+        gradcam.close()
 
 
 def main():
+    configure_console_encoding()
     cfg = load_config()
     classes = list(cfg["dataset"]["classes"])
     device = get_device()
     validation_accuracy, checkpoint_path = find_best_checkpoint(
-        cfg["paths"]["model_dir"]
+        cfg["paths"]["model_dir"],
+        model_name=cfg["model"]["name"],
+        stage=int(cfg["dataset"]["stage"]),
     )
-    checkpoint = torch.load(checkpoint_path, map_location=device)
-    model = build_resnet18(
-        num_classes=len(classes), pretrained=False, fine_tune=True
+    checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=True)
+    model_name = checkpoint.get("metadata", {}).get("model")
+    if model_name not in SUPPORTED_MODELS:
+        raise ValueError(f"Mô hình trong checkpoint không được hỗ trợ: {model_name}")
+    model = create_resnet18(
+        model_name, num_classes=len(classes), pretrained=False
     ).to(device)
-    model.load_state_dict(checkpoint["model_state_dict"])
+    load_resnet18_state_dict(model, checkpoint["model_state_dict"])
 
     dataloaders = build_dataloaders(cfg)
     validation_loader = dataloaders["validation"]
