@@ -106,7 +106,10 @@ model nằm trong `src/config.yml`. Model hiện có:
 
 Đổi `model.name` trong config để chọn kiến trúc. Các model fine-tune/attention
 dùng trọng số pretrained ImageNet và có thể cần Internet ở lần chạy đầu;
-`resnet18_scratch` khởi tạo ngẫu nhiên.
+`resnet18_scratch` khởi tạo ngẫu nhiên. Model pretrained đóng băng backbone
+trong 5 epoch warm-up đầu (cấu hình bằng `training.warmup_epochs`), sau đó
+fine-tune toàn bộ mạng; lớp phân loại và attention vẫn được huấn luyện trong
+giai đoạn warm-up.
 
 ## 4. Huấn luyện và kiểm tra
 
