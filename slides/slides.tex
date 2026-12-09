@@ -1,0 +1,752 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{positioning}
+
+% =============================================================================
+% BẢNG MÀU CHUẨN THEO MẪU VNU-HUS
+% =============================================================================
+\definecolor{husdark}{HTML}{16372A}
+\definecolor{husgreen}{HTML}{18704C}
+\definecolor{huslight}{HTML}{E2F4EA}
+\definecolor{husgold}{HTML}{EBAE37}
+\definecolor{husredbg}{HTML}{FCF1F1}
+\definecolor{husred}{HTML}{D9534F}
+\definecolor{husgray}{HTML}{4B5563}
+\definecolor{husborder}{HTML}{B7DEC9}
+\definecolor{husredborder}{HTML}{F0BABA}
+
+% =============================================================================
+% CẤU HÌNH THEME BEAMER
+% =============================================================================
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\setbeamercolor{normal text}{fg=black!90,bg=white}
+\setbeamercolor{structure}{fg=husgreen}
+\setbeamercolor{frametitle}{fg=white,bg=husgreen}
+\setbeamercolor{item}{fg=husgreen}
+
+% Header bar
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=1.02cm,dp=0.24cm,leftskip=0.55cm]{frametitle}%
+    \usebeamerfont{frametitle}\Large\bfseries\insertframetitle%
+  \end{beamercolorbox}%
+}
+
+% Footer 3 phần như mẫu
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.4ex,dp=1ex,leftskip=0.35cm]{author in head/foot}%
+      \color{white}\scriptsize\textbf{Nhóm 38} \textbar{} MAT3562 -- VNU-HUS%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.44\paperwidth,ht=2.4ex,dp=1ex,center]{title in head/foot}%
+      \color{white}\scriptsize Phân loại Rác thải Tái chế \& EcoSort AI%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.23\paperwidth,ht=2.4ex,dp=1ex,right,rightskip=0.35cm]{date in head/foot}%
+      \color{husdark}\scriptsize\textbf{\insertframenumber{} / \inserttotalframenumber}%
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+\setbeamercolor{author in head/foot}{bg=husdark,fg=white}
+\setbeamercolor{title in head/foot}{bg=husgreen,fg=white}
+\setbeamercolor{date in head/foot}{bg=huslight,fg=husdark}
+
+% =============================================================================
+% THẺ ĐỒNG DIỆN TÍCH & ĐỒNG DÃN CÁCH DÒNG (TCOLORBOX)
+% =============================================================================
+\newtcolorbox{kpicardbox}[3][]{%
+  enhanced,
+  colback=#2,
+  colframe=husborder,
+  boxrule=0.6pt,
+  arc=4pt,
+  top=5pt,bottom=5pt,left=6pt,right=6pt,
+  height=#3,
+  valign=center,
+  halign=center,
+  before upper={\linespread{1.15}\selectfont},
+  #1
+}
+
+\newtcolorbox{infocardbox}[3][]{%
+  enhanced,
+  colback=#2,
+  colframe=husborder,
+  boxrule=0.6pt,
+  arc=4pt,
+  top=7pt,bottom=7pt,left=8pt,right=8pt,
+  height=#3,
+  valign=top,
+  before upper={\linespread{1.22}\selectfont},
+  #1
+}
+
+\newtcolorbox{redcardbox}[2][]{%
+  enhanced,
+  colback=husredbg,
+  colframe=husredborder,
+  boxrule=0.6pt,
+  arc=4pt,
+  top=7pt,bottom=7pt,left=8pt,right=8pt,
+  height=#2,
+  valign=top,
+  before upper={\linespread{1.22}\selectfont},
+  #1
+}
+
+% Đường dẫn ảnh gốc
+\newcommand{\figone}{../report/comprehensive_report/stage1_figures}
+\newcommand{\figtwo}{../report/comprehensive_report/stage2_figures}
+\newcommand{\resdir}{../report/comprehensive_report/results}
+
+\begin{document}
+
+% =============================================================================
+% SLIDE 1: GIỚI THIỆU CHỦ ĐỀ
+% =============================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[husdark] (current page.north west) rectangle ([yshift=-1.30cm]current page.north east);
+    \fill[husgreen] ([yshift=-1.30cm]current page.north west) rectangle ([yshift=-1.48cm]current page.north east);
+    \fill[husgold] ([yshift=-1.48cm]current page.north west) rectangle ([yshift=-1.56cm]current page.north east);
+    \node[anchor=west] at ([xshift=0.55cm,yshift=-0.65cm]current page.north west) {%
+      \includegraphics[height=1.02cm]{figures/hus_logo.png}%
+    };
+    \node[anchor=east,align=right,text=white] at ([xshift=-0.65cm,yshift=-0.65cm]current page.north east) {%
+      {\small\bfseries TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN -- ĐHQGHN}\\[2pt]
+      {\scriptsize Khoa Toán -- Cơ -- Tin học \quad\textbar\quad Học phần: MAT3562 -- Thị giác máy tính}%
+    };
+  \end{tikzpicture}
+
+  \vspace*{1.55cm}
+  \begin{center}
+    {\small\bfseries\color{husgreen} BÁO CÁO DỰ ÁN CUỐI KỲ -- HỌC KỲ 1, 2026--2027}\\[0.35cm]
+    {\LARGE\bfseries\color{husdark} NGHIÊN CỨU PHÁT TRIỂN MÔ HÌNH RESNET-18\\[3pt]
+    KẾT HỢP CƠ CHẾ ATTENTION TRONG PHÂN LOẠI RÁC THẢI}\\[0.25cm]
+    {\small\itshape\color{husgray} Evaluating ResNet-18, Attention Mechanisms (SMM, CBAM, ECA), Grad-CAM \& EcoSort AI}\\[0.45cm]
+
+    \begin{tcolorbox}[enhanced,colback=huslight,colframe=husborder,boxrule=0.6pt,arc=5pt,
+      width=13.2cm,top=7pt,bottom=7pt,left=10pt,right=10pt,halign=center]
+      {\small\bfseries\color{husdark} Nhóm thực hiện: Nhóm 38 \quad\textbar\quad GVHD: Hà Mạnh Toàn}\\[4pt]
+      {\footnotesize\color{husdark}
+        \mbox{Nguyễn Quang Khánh (24001675)} \;\textbar\;
+        \mbox{Phạm Đức Thắng (24001701)} \;\textbar\;
+        \mbox{Phạm Ngọc Tài (24001695)}}\\[3pt]
+      {\scriptsize\color{husgray} Hệ thống triển khai: EcoSort AI (\texttt{src/app.py}) \quad\textbar\quad 08/12/2026}
+    \end{tcolorbox}
+  \end{center}
+\end{frame}
+}
+
+% =============================================================================
+% SLIDE 2: GIỚI THIỆU BÀI TOÁN
+% =============================================================================
+\begin{frame}{Giới thiệu bài toán}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.32\textwidth}
+          \begin{kpicardbox}{huslight}{1.45cm}
+            {\large\bfseries\color{husgreen} 2,01 tỷ}\\[2pt]
+            {\tiny tấn rác/năm}
+          \end{kpicardbox}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+          \begin{kpicardbox}[colframe=husredborder]{husredbg}{1.45cm}
+            {\large\bfseries\color{husred} $\approx$ 71\%}\\[2pt]
+            {\tiny chôn lấp (VN)}
+          \end{kpicardbox}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+          \begin{kpicardbox}{huslight}{1.45cm}
+            {\large\bfseries\color{husgreen} 6 lớp}\\[2pt]
+            {\tiny vật liệu rác}
+          \end{kpicardbox}
+        \end{column}
+      \end{columns}
+
+      \vspace{0.25cm}
+      \begin{infocardbox}{huslight}{4.45cm}
+        {\small\bfseries\color{husdark} Thách thức thị giác máy tính:}\\[6pt]
+        \footnotesize
+        $\bullet$ \textbf{Nội lớp đa dạng:} chai, túi, hộp bẹp biến dạng.\\[5pt]
+        $\bullet$ \textbf{Liên lớp tương đồng:} nhựa trong -- thủy tinh -- kim loại.\\[5pt]
+        $\bullet$ \textbf{Mất cân bằng \& phông nền:} \texttt{trash} chỉ 5,42\% (TrashNet), dễ học mẹo theo nền trắng.
+      \end{infocardbox}
+    \end{column}
+
+    \begin{column}{0.52\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=5.85cm,keepaspectratio]{\figone/trashnet_samples.png}\\[2pt]
+      {\scriptsize\color{husgray} 6 lớp mục tiêu trên TrashNet (Stage 1 -- 2.527 ảnh)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 3a: KIẾN TRÚC TỔNG THỂ RESNET-18 (CHỈ HÌNH ẢNH, TOÀN KHUNG)
+% =============================================================================
+\begin{frame}{Kiến trúc tổng thể ResNet-18}
+  \centering
+  \includegraphics[width=\textwidth,height=6.2cm,keepaspectratio]{\figone/arch_resnet18_overview.png}
+\end{frame}
+
+% =============================================================================
+% SLIDE 3b: TÍCH HỢP ATTENTIONBASICBLOCK (CHỈ HÌNH ẢNH, TOÀN KHUNG)
+% =============================================================================
+\begin{frame}{Cơ chế tích hợp AttentionBasicBlock}
+  \centering
+  \includegraphics[width=\textwidth,height=6.2cm,keepaspectratio]{\figone/arch_attention_block_integration.png}
+\end{frame}
+
+% =============================================================================
+% SLIDE 4: KIẾN TRÚC SMM (SELF-MONITORING MODULE)
+% =============================================================================
+\begin{frame}{Kiến trúc SMM (Self-Monitoring Module)}
+  \centering
+  \includegraphics[width=0.98\textwidth,height=4.35cm,keepaspectratio]{figures/arch_smm.png}
+
+  \vspace{0.25cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.55cm}
+        {\small\bfseries\color{husdark} Non-local Self-Attention}\\[3pt]
+        {\scriptsize Ma trận tương quan $D \in \mathbb{R}^{HW\times HW}$}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.55cm}
+        {\small\bfseries\color{husdark} Khối CWB}\\[3pt]
+        {\scriptsize $\mathrm{GAP} \to \mathrm{FC}(0) \to 2\sigma(\cdot)$}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.55cm}
+        {\small\bfseries\color{husdark} Chi phí nhẹ ($r=16$)}\\[3pt]
+        {\scriptsize $+32.768$ (L3) / $+131.072$ (L4)}
+      \end{kpicardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 5a: KẾT QUẢ RESNET-18 SCRATCH & FINE-TUNE (HỘI TỤ)
+% =============================================================================
+\begin{frame}{Kết quả ResNet-18 Scratch \& Fine-tune: Đường cong hội tụ}
+  \centering
+  \includegraphics[width=\textwidth,height=5.35cm,keepaspectratio]{\figone/stage1_convergence.png}
+
+  \vspace{0.2cm}
+  \begin{kpicardbox}{huslight}{0.95cm}
+    {\footnotesize\color{husdark}
+      \textbf{Scratch:} Val Loss dao động mạnh, đạt đỉnh ở Epoch 270 (87,48\%) \quad\textbar\quad
+      \textbf{Fine-tune (\texttt{0,01} + Warm-up):} Hội tụ êm, đạt đỉnh Epoch 32 (\textbf{93,68\%}, nhanh hơn $>5\times$)}
+  \end{kpicardbox}
+\end{frame}
+
+% =============================================================================
+% SLIDE 5b: KẾT QUẢ RESNET-18 SCRATCH & FINE-TUNE (CHỈ SỐ & CONFUSION MATRIX)
+% =============================================================================
+\begin{frame}{Kết quả ResNet-18 Scratch \& Fine-tune: Chi tiết Stage 1}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \vspace{0.25cm}
+      \scriptsize
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Mô hình (Stage 1, $N=759$)} & \textbf{Best Ep} & \textbf{Val Acc} & \textbf{Macro-F1} \\
+        \midrule
+        ResNet-18 Scratch & 270 & 87,48\% & 0,8603 \\
+        Fine-tune (\texttt{ft\_lr=1e-4}) & 139 & 88,54\% & 0,8653 \\
+        \textbf{Fine-tune (\texttt{0,01} + Warm-up)} & \textbf{32} & \textbf{93,68\%} & \textbf{0,9262} \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.4cm}
+      \begin{infocardbox}{huslight}{2.6cm}
+        {\small\bfseries\color{husgreen} Phát hiện chính:}\\[5pt]
+        \footnotesize
+        $\bullet$ \texttt{ft\_lr=0,01} + Warm-up 5 epochs tăng \textbf{+6,20\%} so với Scratch ($p = 8{,}15\times 10^{-7}$).\\[5pt]
+        $\bullet$ \texttt{ft\_lr=1e-4} quá nhỏ khiến thân mạng không thích nghi kịp (88,54\%).
+      \end{infocardbox}
+    \end{column}
+
+    \begin{column}{0.50\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=5.75cm,keepaspectratio]{\resdir/resnet18_finetune_stage1_ftlr_0p01_analysis/confusion_matrix.png}\\[2pt]
+      {\scriptsize\color{husgray} Ma trận nhầm lẫn \texttt{ResNet-18 Fine-tune (0,01)}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 6: KẾT QUẢ SMM TRÊN STAGE 1 TOÀN BỘ
+% =============================================================================
+\begin{frame}{Kết quả SMM trên toàn bộ Stage 1 (TrashNet, $N=759$)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \vspace{0.15cm}
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}llc@{}}
+        \toprule
+        \textbf{Cấu hình SMM} & \textbf{Ghi chú kỹ thuật} & \textbf{Val Acc} \\
+        \midrule
+        SMM Scratch (Bản đầu) & Crop \texttt{(0.08, 1.0)}, $r=16$ & 88,27\% \\
+        SMM Scratch (Gray+Blur) & Mất thông tin màu RGB & 80,37\% \\
+        SMM Scratch ($r=4/32/1$) & Khảo sát tỷ lệ nén kênh & 87,0--87,6\% \\
+        SMM Scratch (Sửa Crop) & Crop \texttt{(0.7, 1.0)}, $r=16$ & \textbf{88,93\%} \\
+        \midrule
+        SMM L4 (\texttt{ft\_lr=1e-4}) & Kaiming ngẫu nhiên & 88,54\% \\
+        SMM L4 (\texttt{ft\_lr=0,01}) & Pretrained + Identity & 93,28\% \\
+        \textbf{SMM L3 (\texttt{ft\_lr=0,01})} & \textbf{Pretrained + Identity} & \textbf{94,07\%} \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.35cm}
+      \begin{kpicardbox}{huslight}{1.25cm}
+        {\small\bfseries\color{husgreen} Đỉnh Stage 1: 94,07\% \mbox{Accuracy}}\\[2pt]
+        {\footnotesize\color{husdark} Macro-F1: 0,9287 \textbar{} Val Loss: 0,2727 \textbar{} ECE: 0,0387}
+      \end{kpicardbox}
+    \end{column}
+
+    \begin{column}{0.47\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=5.75cm,keepaspectratio]{\resdir/resnet18_finetune_smm_layer3_stage1_analysis/confusion_matrix.png}\\[2pt]
+      {\scriptsize\color{husgray} Ma trận nhầm lẫn \texttt{ResNet-18 + SMM (Layer 3)}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 7: KIẾN TRÚC CBAM
+% =============================================================================
+\begin{frame}{Kiến trúc CBAM (Convolutional Block Attention Module)}
+  \centering
+  \includegraphics[width=0.98\textwidth,height=4.35cm,keepaspectratio]{figures/arch_cbam.png}
+
+  \vspace{0.25cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.55cm}
+        {\small\bfseries\color{husdark} Channel Attention ($M_c$)}\\[3pt]
+        {\scriptsize \mbox{AvgPool} + \mbox{MaxPool} $\to$ Shared MLP}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.55cm}
+        {\small\bfseries\color{husdark} Spatial Attention ($M_s$)}\\[3pt]
+        {\scriptsize Lọc không gian bằng Conv $7\times 7$}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.55cm}
+        {\small\bfseries\color{husdark} Chi phí ($r=16$)}\\[3pt]
+        {\scriptsize $+16.580$ (L3) / $+65.732$ (L4)}
+      \end{kpicardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 8: KIẾN TRÚC ECA-NET
+% =============================================================================
+\begin{frame}{Kiến trúc ECA-Net (Efficient Channel Attention)}
+  \centering
+  \vspace{0.35cm}
+  \includegraphics[width=0.98\textwidth,height=3.6cm,keepaspectratio]{\figone/arch_eca.png}
+
+  \vspace{0.55cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.55cm}
+        {\small\bfseries\color{husdark} Không nén chiều}\\[3pt]
+        {\scriptsize Bảo toàn tương quan $C$ kênh}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.55cm}
+        {\small\bfseries\color{husdark} Conv1D thích nghi}\\[3pt]
+        {\scriptsize Kích thước nhân $k = 5$ (L3 \& L4)}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.55cm}
+        {\small\bfseries\color{husdark} Siêu nhẹ}\\[3pt]
+        {\scriptsize Chỉ \textbf{+10 tham số} ($+0{,}0001\%$)}
+      \end{kpicardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 9: KẾT QUẢ CBAM & ECA TRÊN STAGE 1
+% =============================================================================
+\begin{frame}{Kết quả CBAM \& ECA trên Stage 1 ($N=759$)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.45cm}
+        {\small\bfseries\color{husdark} ECA (Layer 4)}\\[3pt]
+        {\footnotesize Acc: \textbf{92,36\%} \textbar{} F1: 0,9075}\\[1pt]
+        {\scriptsize ECE: 0,0553}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.45cm}
+        {\small\bfseries\color{husdark} CBAM (Layer 3)}\\[3pt]
+        {\footnotesize Acc: \textbf{93,54\%} \textbar{} F1: 0,9233}\\[1pt]
+        {\scriptsize ECE: 0,0369}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.45cm}
+        {\small\bfseries\color{husgreen} CBAM (Layer 4) -- Tốt nhất}\\[3pt]
+        {\footnotesize Acc: \textbf{93,94\%} \textbar{} \textbf{F1: 0,9364}}\\[1pt]
+        {\scriptsize \textbf{Trash Recall: 95,12\%} \textbar{} \textbf{ECE: 0,0339}}
+      \end{kpicardbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.2cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=4.45cm,keepaspectratio]{\resdir/resnet18_finetune_cbam_layer4_stage1_analysis/confusion_matrix.png}\\[2pt]
+      {\scriptsize\color{husgray} \texttt{CBAM (Layer 4)} -- Val Loss thấp nhất (0,2390)}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=4.45cm,keepaspectratio]{\resdir/resnet18_finetune_eca_layer4_stage1_analysis/confusion_matrix.png}\\[2pt]
+      {\scriptsize\color{husgray} \texttt{ECA (Layer 4)} -- Trash F1: 0,7901}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 10a: TỔNG HỢP STAGE 1 (BƯỚC NHẢY KAIMING VS IDENTITY)
+% =============================================================================
+\begin{frame}{Tổng hợp Stage 1: Bước nhảy Kaiming $\to$ Identity Init}
+  \centering
+  \includegraphics[width=\textwidth,height=5.1cm,keepaspectratio]{\figone/stage1_kaiming_vs_identity.png}
+
+  \vspace{0.2cm}
+  \begin{kpicardbox}{huslight}{1.1cm}
+    {\footnotesize\color{husdark}
+      \textbf{SMM (L3):} 94,07\% (0,9287 F1) \quad\textbar\quad
+      \textbf{CBAM (L4):} 93,94\% (\textbf{0,9364 F1}, \textbf{0,0339 ECE}) \quad\textbar\quad
+      \textbf{Fine-tune:} 93,68\%\\[2pt]
+      \textbf{CBAM (L3):} 93,54\% \quad\textbar\quad
+      \textbf{SMM (L4):} 93,28\% \quad\textbar\quad
+      \textbf{ECA (L4):} 92,36\%}
+  \end{kpicardbox}
+\end{frame}
+
+% =============================================================================
+% SLIDE 10b: TỔNG HỢP STAGE 1 (F1-SCORE TỪNG LỚP)
+% =============================================================================
+\begin{frame}{Tổng hợp Stage 1: F1-score theo từng lớp ($N=759$)}
+  \centering
+  \includegraphics[width=\textwidth,height=5.35cm,keepaspectratio]{\figone/stage1_per_class_f1.png}
+
+  \vspace{0.2cm}
+  \begin{kpicardbox}{huslight}{0.95cm}
+    {\footnotesize\color{husdark}
+      \textbf{Điểm nhấn:} Trên lớp thiểu số \texttt{trash} (41 mẫu), \texttt{CBAM (L4)} đạt \textbf{F1 = 0,9176} (Recall 95,12\%), vượt xa \texttt{Scratch} (0,7640)}
+  \end{kpicardbox}
+\end{frame}
+
+% =============================================================================
+% SLIDE 11: SO SÁNH VỚI CÁC BÀI BÁO
+% =============================================================================
+\begin{frame}{So sánh với các công trình liên quan (TrashNet)}
+  \centering
+  \includegraphics[width=0.98\textwidth,height=4.85cm,keepaspectratio]{\figone/stage1_benchmark_70_30.png}
+
+  \vspace{0.2cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{kpicardbox}{huslight}{1.35cm}
+        {\footnotesize\color{husdark}\textbf{Cùng chuẩn chia 70/30:} Vượt xa SIFT+SVM (63\%) và RecycleNet (81\%); tiệm cận ngưỡng bão hòa thống kê.}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{kpicardbox}{huslight}{1.35cm}
+        {\footnotesize\color{husdark}\textbf{Tham khảo khác split:} Aral et al. (2018) DenseNet-121 đạt 95,00\%; Zhang et al. (2021) ResNet-18+SMM đạt 95,87\%.}
+      \end{kpicardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 12a: DỮ LIỆU MỞ RỘNG STAGE 2 (PHÂN BỐ & KHỬ TRÙNG)
+% =============================================================================
+\begin{frame}{Dữ liệu mở rộng -- Stage 2: Quy mô \& Cân bằng lớp}
+  \centering
+  \includegraphics[width=\textwidth,height=4.55cm,keepaspectratio]{\figtwo/stage1_vs_stage2_distribution.png}
+
+  \vspace{0.25cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.45cm}
+        {\normalsize\bfseries\color{husgreen} 22.750 ảnh}\\[2pt]
+        {\scriptsize 15.925 Train / 3.412 Val / 3.413 Test}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.45cm}
+        {\normalsize\bfseries\color{husgreen} Độ lệch 1,16$\times$}\\[2pt]
+        {\scriptsize Giảm từ $4{,}34\times$; $\ge 3.551$ ảnh / lớp}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicardbox}{huslight}{1.45cm}
+        {\normalsize\bfseries\color{husgreen} Sạch rò rỉ}\\[2pt]
+        {\scriptsize 0\% trùng SHA-256; 1,41\% dHash}
+      \end{kpicardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 12b: DỮ LIỆU MỞ RỘNG STAGE 2 (MẪU THỰC TẾ)
+% =============================================================================
+\begin{frame}{Dữ liệu mở rộng -- Stage 2: Bối cảnh thực địa đa nguồn}
+  \centering
+  \includegraphics[width=\textwidth,height=5.95cm,keepaspectratio]{\figtwo/stage1_vs_stage2_samples.png}\\[2pt]
+  {\scriptsize\color{husgray} Đối chiếu Stage 1 (nền trắng phòng thí nghiệm) và Stage 2 (bãi chôn lấp, ngoài trời, ánh sáng tự nhiên)}
+\end{frame}
+
+% =============================================================================
+% SLIDE 13: CHỌN 4 MÔ HÌNH TRÊN DỮ LIỆU MỚI
+% =============================================================================
+\begin{frame}{Lựa chọn 4 mô hình triển khai trên Stage 2}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.24\textwidth}
+      \begin{kpicardbox}{huslight}{1.85cm}
+        {\normalsize\bfseries\color{husgreen} CBAM (L3)}\\[4pt]
+        {\scriptsize Không gian + Kênh\\($16\times 16 \times 256$)}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \begin{kpicardbox}{huslight}{1.85cm}
+        {\normalsize\bfseries\color{husgreen} CBAM (L4)}\\[4pt]
+        {\scriptsize Dẫn đầu Macro-F1\\Stage 1 (0,9364)}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \begin{kpicardbox}{huslight}{1.85cm}
+        {\normalsize\bfseries\color{husgreen} SMM (L3)}\\[4pt]
+        {\scriptsize Dẫn đầu Accuracy\\Stage 1 (94,07\%)}
+      \end{kpicardbox}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \begin{kpicardbox}{huslight}{1.85cm}
+        {\normalsize\bfseries\color{husgreen} SMM (L4)}\\[4pt]
+        {\scriptsize Hội tụ nhanh nhất\\Stage 1 (36,1 phút)}
+      \end{kpicardbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.35cm}
+  \begin{infocardbox}{huslight}{3.55cm}
+    {\small\bfseries\color{husdark} Cấu hình huấn luyện đồng nhất cho cả 4 mô hình:}\\[8pt]
+    \footnotesize
+    $\bullet$ \textbf{Đầu vào:} RGB $256\times 256$, Augmentation trực tuyến (Blur, Crop $0{,}7\text{--}1{,}0$, Flip, Rotate $\pm 15^\circ$).\\[6pt]
+    $\bullet$ \textbf{Tối ưu:} SGD ($\beta=0{,}9$, $\lambda=10^{-4}$), \texttt{batch\_size=95}, \texttt{lr=ft\_lr=0,01}, Warm-up 5 epochs.\\[6pt]
+    $\bullet$ \textbf{Điều phối:} \texttt{ReduceLROnPlateau} (patience 15) + \texttt{EarlyStop} (patience 40), \texttt{seed=2826}.
+  \end{infocardbox}
+\end{frame}
+
+% =============================================================================
+% SLIDE 14a: KẾT QUẢ STAGE 2 (BẢNG TỔNG HỢP & ĐỐI CHIẾU STAGE 1 -> 2)
+% =============================================================================
+\begin{frame}{Kết quả Stage 2 trên tập Test độc lập ($N=3.413$)}
+  \centering
+  \scriptsize
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{Mô hình} & \textbf{Val Acc} & \textbf{Test Acc} & \textbf{Test Macro-F1} & \textbf{Trash F1} & \textbf{ECE (Test)} & \textbf{Sai $\ge 99\%$} \\
+    \midrule
+    \textbf{ResNet-18 + CBAM (L3)} & 89,89\% & \textbf{90,21\%} & \textbf{0,9026} & 0,9031 & \textbf{0,0585} & 62 \\
+    \textbf{ResNet-18 + SMM (L3)}  & 90,27\% & 90,16\% & 0,9019 & 0,9027 & 0,0593 & \textbf{59} \\
+    \textbf{ResNet-18 + SMM (L4)}  & 90,36\% & 89,86\% & 0,8988 & \textbf{0,9055} & 0,0658 & 75 \\
+    \textbf{ResNet-18 + CBAM (L4)} & \textbf{90,71\%} & 89,66\% & 0,8973 & 0,8979 & 0,0676 & 79 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.2cm}
+  \includegraphics[width=0.96\textwidth,height=3.65cm,keepaspectratio]{\figtwo/cross_stage_f1_comparison.png}\\[2pt]
+  {\scriptsize\color{husgray} Kiểm định McNemar: 4 mô hình tương đương về mặt thống kê ($p \ge 0{,}29$); F1 lớp \texttt{trash} tăng vọt lên $\approx 90\%$}
+\end{frame}
+
+% =============================================================================
+% SLIDE 14b: KẾT QUẢ STAGE 2 (MA TRẬN NHẦM LẪN LAYER 3)
+% =============================================================================
+\begin{frame}{Kết quả Stage 2: Ma trận nhầm lẫn Layer 3 ($N=3.413$)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=5.65cm,keepaspectratio]{\resdir/resnet18_finetune_cbam_layer3_stage2_07122026_003556_test_analysis/confusion_matrix.png}\\[3pt]
+      {\small\bfseries \texttt{CBAM (Layer 3)} -- 90,21\%}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=5.65cm,keepaspectratio]{\resdir/resnet18_finetune_smm_layer3_stage2_07122026_220414_test_analysis/confusion_matrix.png}\\[3pt]
+      {\small\bfseries \texttt{SMM (Layer 3)} -- 90,16\%}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 14c: KẾT QUẢ STAGE 2 (MA TRẬN NHẦM LẪN LAYER 4)
+% =============================================================================
+\begin{frame}{Kết quả Stage 2: Ma trận nhầm lẫn Layer 4 ($N=3.413$)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=5.65cm,keepaspectratio]{\resdir/resnet18_finetune_cbam_layer4_stage2_06122026_140203_test_analysis/confusion_matrix.png}\\[3pt]
+      {\small\bfseries \texttt{CBAM (Layer 4)} -- 89,66\%}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=5.65cm,keepaspectratio]{\resdir/resnet18_finetune_smm_layer4_stage2_07122026_085631_test_analysis/confusion_matrix.png}\\[3pt]
+      {\small\bfseries \texttt{SMM (Layer 4)} -- 89,86\%}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 14c: KẾT QUẢ STAGE 2 (GRAD-CAM TRÊN TEST)
+% =============================================================================
+\begin{frame}{Kết quả Stage 2: Giải thích trực quan Grad-CAM (Test)}
+  \centering
+  \includegraphics[width=\textwidth,height=5.65cm,keepaspectratio]{\figtwo/stage2_gradcam_smm_l3_test.png}\\[2pt]
+  {\scriptsize\color{husgray} Grad-CAM \texttt{SMM (Layer 3)} trên tập Test: 2 ca đúng tự tin cao (trái), 2 ca sai tự tin cao (giữa), 2 ca nhầm lớp \texttt{plastic} (phải)}
+\end{frame}
+
+% =============================================================================
+% SLIDE 15: KHÓ KHĂN & GIỚI HẠN
+% =============================================================================
+\begin{frame}{Khó khăn \& Giới hạn kỹ thuật}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{redcardbox}{2.85cm}
+        {\small\bfseries\color{husred} 1. Giao thoa quang học \& Nhiễu nhãn}\\[6pt]
+        \footnotesize\color{black!85}
+        $\bullet$ \texttt{plastic} F1 thấp nhất (85,2--86,1\%): dễ nhầm với \texttt{glass} \& \texttt{metal}.\\[4pt]
+        $\bullet$ \textbf{141/3.413 ảnh Test} cả 4 mô hình đều sai.
+      \end{redcardbox}
+
+      \vspace{0.25cm}
+      \begin{redcardbox}{2.85cm}
+        {\small\bfseries\color{husred} 2. Thiếu mốc đối chứng Stage 2}\\[6pt]
+        \footnotesize\color{black!85}
+        $\bullet$ Chưa chạy \texttt{Fine-tune} thuần (không Attention) trên Stage 2.\\[4pt]
+        $\bullet$ SMM hiện hoạt động như cổng kênh (do gộp GAP).
+      \end{redcardbox}
+    \end{column}
+
+    \begin{column}{0.485\textwidth}
+      \begin{redcardbox}{2.85cm}
+        {\small\bfseries\color{husred} 3. Độ tự tin quá mức (Overconfidence)}\\[6pt]
+        \footnotesize\color{black!85}
+        $\bullet$ Còn 59--79 ca sai ở mức $\ge 99\%$ (MCE 0,31--0,38).\\[4pt]
+        $\bullet$ Ngưỡng cảnh báo 60\% chưa lọc hết các ca này.
+      \end{redcardbox}
+
+      \vspace{0.25cm}
+      \begin{redcardbox}{2.85cm}
+        {\small\bfseries\color{husred} 4. Phạm vi \& Thống kê}\\[6pt]
+        \footnotesize\color{black!85}
+        $\bullet$ Mới chạy trên 1 hạt giống (\texttt{seed=2826}).\\[4pt]
+        $\bullet$ Mới hỗ trợ ảnh đơn vật thể (chưa tách nhiều món).
+      \end{redcardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 16: ĐỊNH HƯỚNG PHÁT TRIỂN
+% =============================================================================
+\begin{frame}{Định hướng phát triển}
+  \vspace{0.25cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{infocardbox}{huslight}{4.4cm}
+        {\makebox[\linewidth]{\normalsize\bfseries\color{husgreen} Ngắn hạn}}\\[8pt]
+        \footnotesize\color{black!85}
+        $\bullet$ Huấn luyện mốc \texttt{Fine-tune} thuần ở Stage 2.\\[7pt]
+        $\bullet$ Áp dụng \textit{Temperature Scaling} giảm MCE.\\[7pt]
+        $\bullet$ Chạy lặp 3--5 seeds độc lập.
+      \end{infocardbox}
+    \end{column}
+
+    \begin{column}{0.32\textwidth}
+      \begin{infocardbox}{huslight}{4.4cm}
+        {\makebox[\linewidth]{\normalsize\bfseries\color{husgreen} Trung hạn}}\\[8pt]
+        \footnotesize\color{black!85}
+        $\bullet$ Kiểm định chéo \textit{Leave-One-Dataset-Out (LODO)}.\\[7pt]
+        $\bullet$ Hậu kiểm làm sạch nhãn \texttt{plastic} \& \texttt{trash}.\\[7pt]
+        $\bullet$ Đo định lượng Grad-CAM (\textit{Insertion/Deletion}).
+      \end{infocardbox}
+    \end{column}
+
+    \begin{column}{0.32\textwidth}
+      \begin{infocardbox}{huslight}{4.4cm}
+        {\makebox[\linewidth]{\normalsize\bfseries\color{husgreen} Dài hạn}}\\[8pt]
+        \footnotesize\color{black!85}
+        $\bullet$ Kết hợp \textbf{YOLO} phát hiện đa vật thể.\\[7pt]
+        $\bullet$ Mở rộng phân tách \textbf{7 mã nhựa} tái chế.\\[7pt]
+        $\bullet$ Lượng tử hóa \textbf{ONNX / INT8} cho thiết bị biên.
+      \end{infocardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 17: CẢM ƠN
+% =============================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[husdark] (current page.north west) rectangle ([yshift=-1.30cm]current page.north east);
+    \fill[husgreen] ([yshift=-1.30cm]current page.north west) rectangle ([yshift=-1.48cm]current page.north east);
+    \fill[husgold] ([yshift=-1.48cm]current page.north west) rectangle ([yshift=-1.56cm]current page.north east);
+    \node[anchor=west] at ([xshift=0.55cm,yshift=-0.65cm]current page.north west) {%
+      \includegraphics[height=1.02cm]{figures/hus_logo.png}%
+    };
+    \node[anchor=east,align=right,text=white] at ([xshift=-0.65cm,yshift=-0.65cm]current page.north east) {%
+      {\small\bfseries TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN -- ĐHQGHN}\\[2pt]
+      {\scriptsize Khoa Toán -- Cơ -- Tin học \quad\textbar\quad Học phần: MAT3562 -- Thị giác máy tính}%
+    };
+  \end{tikzpicture}
+
+  \vspace*{2.3cm}
+  \begin{center}
+    {\fontsize{34}{40}\selectfont\bfseries\color{husdark} Thank You!}\\[0.35cm]
+    {\LARGE\bfseries\color{husgreen} Questions?}\\[1.1cm]
+    {\small\color{husgray} Nhóm 38 -- EcoSort AI -- MAT3562: Thị giác máy tính (VNU-HUS)}
+  \end{center}
+\end{frame}
+}
+
+\end{document}
