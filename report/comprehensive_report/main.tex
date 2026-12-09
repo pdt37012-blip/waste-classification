@@ -82,36 +82,44 @@
 % =============================================================================
 \begin{titlepage}
   \centering
-  \vspace*{0.8cm}
-  {\Large\bfseries ĐẠI HỌC QUỐC GIA HÀ NỘI\\
-  TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN\par}
-  \vspace{0.35cm}
-  \rule{0.65\textwidth}{0.8pt}
-  \vspace{1.8cm}
-
-  {\large BÁO CÁO KỸ THUẬT VÀ THỰC NGHIỆM TOÀN DIỆN\par}
+  \includegraphics[width=0.22\textwidth]{HUS.png}\par\vspace{1.2cm}
+  {\fontsize{16.4}{20}\selectfont Đại học Quốc gia Hà Nội\\
+   Trường Đại học Khoa học Tự nhiên\par}
+  \vspace{1.6cm}
+  {\Huge\bfseries Nghiên cứu phát triển mô hình Resnet18 kết hợp cơ chế Attention trong phân loại rác thải\par}
   \vspace{0.8cm}
-  {\Huge\bfseries \ProjectTitle\par}
-  \vspace{1.0cm}
-  {\large\itshape Quy trình khép kín từ Thu thập \& Làm sạch Dữ liệu hai Giai đoạn, Huấn luyện ResNet-18 tích hợp Attention, Giải thích Grad-CAM đến Triển khai EcoSort AI\par}
+  {\fontsize{16.4}{20}\selectfont Báo cáo Dự án cuối kỳ\par}
+  \vfill
 
-  \vfill
-  \begin{tabular}{>{\bfseries}p{0.32\textwidth}p{0.58\textwidth}}
-    Học phần & \CourseCode{} -- Nhập môn Trí tuệ Nhân tạo \\
+  {\fontsize{13}{16}\selectfont
+  \begin{tabular}{>{\bfseries}p{0.33\textwidth}p{0.55\textwidth}}
+    Học phần & Thị giác máy tính \\
     Năm học & Học kỳ 1, 2026--2027 \\
-    Hệ thống triển khai & EcoSort AI (\texttt{src/\allowbreak{}app.py}) \\
-    Bộ dữ liệu Stage 1 & TrashNet gốc (2.527 ảnh, chia 70/30) \\
-    Bộ dữ liệu Stage 2 & \texttt{waste\_\allowbreak{}merged\_\allowbreak{}paper\_\allowbreak{}trash\_\allowbreak{}v3} (22.750 ảnh, chia 70/15/15) \\
-    Các lớp phân loại & 6 lớp: \texttt{cardboard}, \texttt{glass}, \texttt{metal}, \texttt{paper}, \texttt{plastic}, \texttt{trash} \\
-    Kiến trúc cốt lõi & ResNet-18 (Scratch, Fine-tune) + SMM, CBAM, ECA-Net \\
-    Ngày hoàn thiện & \ReportDate \\
-  \end{tabular}
-  \vfill
+    Nhóm & 38 \\
+    Sinh viên & Nguyễn Quang Khánh \\
+              & Phạm Đức Thắng \\
+              & Phạm Ngọc Tài \\
+    Giảng viên hướng dẫn & Hà Mạnh Toàn \\
+  \end{tabular}\par}
 \end{titlepage}
 
 % =============================================================================
 % MỤC LỤC, DANH MỤC HÌNH & BẢNG
 % =============================================================================
+\section*{Thành viên nhóm}
+
+\begin{center}
+\begin{tabular}{@{}P{0.30\textwidth}P{0.20\textwidth}P{0.42\textwidth}@{}}
+\toprule
+\textbf{Họ tên chính thức} & \textbf{Mã sinh viên} & \textbf{Đóng góp chính} \\
+\midrule
+Nguyễn Quang Khánh & 24001675 & Kiến trúc CBAM, SMM, train model, tổng hợp kết quả \\
+Phạm Đức Thắng & 24001701 & Kiến trúc ECA, Preprocessing, train model \\
+Phạm Ngọc Tài & 24001695 & Grad-CAM, EcoSort AI, train model \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \begingroup
 \setlength{\parskip}{0pt}
 \tableofcontents
