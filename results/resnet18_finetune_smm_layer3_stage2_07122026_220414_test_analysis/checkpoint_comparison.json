@@ -1,0 +1,26 @@
+{
+  "best_model/val": {
+    "accuracy": 0.902696365767878,
+    "macro_f1": 0.9033077038463899
+  },
+  "best_model/test": {
+    "accuracy": 0.9015528860240258,
+    "macro_f1": 0.9019156518412484
+  },
+  "best_loss_model/val": {
+    "accuracy": 0.8997655334114889,
+    "macro_f1": 0.9004429842951396
+  },
+  "best_loss_model/test": {
+    "accuracy": 0.9006738939349546,
+    "macro_f1": 0.9011920539191878
+  },
+  "last_model/val": {
+    "accuracy": 0.8983001172332943,
+    "macro_f1": 0.8987283883521057
+  },
+  "last_model/test": {
+    "accuracy": 0.9003808965719309,
+    "macro_f1": 0.900710041390822
+  }
+}
