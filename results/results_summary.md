@@ -34,6 +34,7 @@ Validation and test metrics were evaluated on the deterministic stage 2 splits
 | `resnet18_finetune_smm_layer4_stage2_07122026_044049` | 4 | 90.36% | 89.86% |
 | `resnet18_finetune_cbam_layer3_stage2_07122026_003556` | 3 | 89.89% | 90.21% |
 | `resnet18_finetune_cbam_layer4_stage2_06122026_140203` | 4 | 90.71% | 89.66% |
+| `resnet18_finetune_smm_layer3_stage2_07122026_220414` | 3 | 90.27% | 90.16% |
 
 Each run's analysis directory contains a full confusion matrix and metrics.
 Stage 2 test confusion matrices and prediction CSVs are in the corresponding

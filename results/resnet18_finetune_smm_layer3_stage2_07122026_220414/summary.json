@@ -1,0 +1,11 @@
+{
+  "model": "resnet18_smm",
+  "run_name": "resnet18_smm_07122026_220414",
+  "epochs_completed": 129,
+  "best_validation_accuracy": 0.902696365767878,
+  "best_accuracy_epoch": 89,
+  "best_validation_loss": 0.4501713389860508,
+  "best_loss_epoch": 101,
+  "total_training_time_minutes": 228.36402860733332,
+  "best_checkpoint": "/kaggle/working/waste-classification/models/resnet18_smm_07122026_220414/resnet18_smm_best_model.pt"
+}
