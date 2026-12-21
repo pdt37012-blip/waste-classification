@@ -95,44 +95,6 @@ UI_CONFIG: dict[str, Any] = {
         "maxSizeMB": 10,
     },
     "lowConfidenceThreshold": 60,  # [NGƯỠNG] – dưới mức này (%) sẽ hiện cảnh báo
-    "defaultModelId": "resnet18_cbam",
-    "models": [
-        {
-            "id": "resnet18_scratch",
-            "name": "ResNet-18 (Scratch)",
-            "short": "RN",
-            "description": "ResNet-18 khởi tạo ngẫu nhiên và huấn luyện trên bộ dữ liệu rác.",
-            "badge": "Baseline",
-        },
-        {
-            "id": "resnet18_fine_tune",
-            "name": "ResNet-18 (Fine-tune)",
-            "short": "FT",
-            "description": "Tinh chỉnh toàn bộ ResNet-18 pretrained từ ImageNet.",
-            "badge": "Transfer learning",
-        },
-        {
-            "id": "resnet18_smm",
-            "name": "ResNet-18 + SMM",
-            "short": "SMM",
-            "description": "ResNet-18 fine-tune tích hợp Self-Monitoring Module.",
-            "badge": "Attention",
-        },
-        {
-            "id": "resnet18_eca",
-            "name": "ResNet-18 + ECA",
-            "short": "ECA",
-            "description": "ResNet-18 fine-tune tích hợp Efficient Channel Attention.",
-            "badge": "Attention",
-        },
-        {
-            "id": "resnet18_cbam",
-            "name": "ResNet-18 + CBAM",
-            "short": "CBAM",
-            "description": "ResNet-18 fine-tune tích hợp Channel and Spatial Attention.",
-            "badge": "Attention",
-        },
-    ],
     "classes": [
         {
             "key": "plastic",
@@ -220,6 +182,12 @@ UI_CONFIG: dict[str, Any] = {
 # 2. CẤU HÌNH MÁY CHỦ & KIẾN TRÚC MÔ HÌNH PYTORCH
 # =============================================================================
 MODEL_DIR = PROJECT_ROOT / "models"
+BUNDLED_WEIGHTS_PATH = PROJECT_DIR / "weights" / "ecosort_stage2_best.pt"
+FIXED_MODEL_ID = "resnet18_cbam"
+FIXED_ATTENTION_LAYER = 3
+FIXED_IMAGE_SIZE = 256
+FIXED_ARCH = "resnet18"
+FIXED_WEIGHT_FILES = (f"{FIXED_MODEL_ID}_best_model.pt", f"{FIXED_MODEL_ID}_best_model.pth")
 
 CERT_DIR = PROJECT_DIR / "certs"
 HTTPS_PORT = 8443  # cổng HTTPS cho điện thoại cùng mạng (tự đổi cổng khác nếu bị chiếm)
@@ -231,11 +199,10 @@ IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
 MODEL_REGISTRY: dict[str, dict[str, Any]] = {
-    model_id: {
-        "arch": "resnet18",
-        "files": [f"{model_id}_best_model.pt", f"{model_id}_best_model.pth"],
+    FIXED_MODEL_ID: {
+        "arch": FIXED_ARCH,
+        "files": list(FIXED_WEIGHT_FILES),
     }
-    for model_id in SUPPORTED_MODELS
 }
 
 _model_cache: dict[tuple[str, int], tuple[nn.Module, tuple[str, ...], Compose, dict[str, Any]]] = {}
@@ -267,21 +234,15 @@ def notices_since(since: int) -> tuple[list[dict[str, Any]], int]:
         return [n for n in _notices if n["id"] > since], _notice_seq
 
 
-def _model_title(model_id: str) -> str:
-    for item in UI_CONFIG["models"]:
-        if item["id"] == model_id:
-            return str(item["name"])
-    return model_id
-
-
-def _search_local_checkpoint(model_id: str) -> Path | None:
-    """Ưu tiên checkpoint tốt nhất của stage 2, nếu thiếu thì dùng stage 1."""
-    entry = MODEL_REGISTRY.get(model_id)
-    if entry is None or not MODEL_DIR.is_dir():
+def _search_local_checkpoint(model_id: str = FIXED_MODEL_ID) -> Path | None:
+    """Ưu tiên trọng số tích hợp sẵn; nếu thiếu thì tìm checkpoint cục bộ trong models/ (Stage 2 trước)."""
+    if model_id == FIXED_MODEL_ID and BUNDLED_WEIGHTS_PATH.is_file():
+        return BUNDLED_WEIGHTS_PATH
+    if not MODEL_DIR.is_dir():
         return None
-
+    files = (f"{model_id}_best_model.pt", f"{model_id}_best_model.pth")
     for stage in (2, 1):
-        for pattern in entry["files"]:
+        for pattern in files:
             matches = [path for path in MODEL_DIR.rglob(pattern) if path.is_file()]
             stage_matches = [
                 path
@@ -293,8 +254,8 @@ def _search_local_checkpoint(model_id: str) -> Path | None:
     return None
 
 
-def find_checkpoint(model_id: str) -> Path | None:
-    """Tìm checkpoint cục bộ của mô hình trong thư mục models/."""
+def find_checkpoint(model_id: str = FIXED_MODEL_ID) -> Path | None:
+    """Trả về đường dẫn trọng số khả dụng (ưu tiên bản tích hợp sẵn trong src/weights/)."""
     return _search_local_checkpoint(model_id)
 
 
@@ -305,37 +266,49 @@ def build_transform(image_size: int) -> Compose:
     )
 
 
-def load_model(model_id: str) -> tuple[nn.Module, tuple[str, ...], Compose, dict[str, Any]]:
-    """Nạp (hoặc lấy từ bộ nhớ đệm gắn với mtime) mô hình theo id."""
-    if model_id not in MODEL_REGISTRY:
-        raise ValueError(f"Mô hình '{model_id}' không có trong MODEL_REGISTRY.")
-    path = find_checkpoint(model_id)
+def _restore_fp32_state_dict(state_dict: Mapping[str, Any]) -> dict[str, Any]:
+    """Chuyển các tensor float16 (bản trọng số nén gọn) về float32 để suy luận chính xác trên CPU/GPU."""
+    restored: dict[str, Any] = {}
+    for key, value in state_dict.items():
+        if isinstance(value, torch.Tensor) and value.dtype == torch.float16:
+            restored[key] = value.float()
+        else:
+            restored[key] = value
+    return restored
+
+
+def load_model(model_id: str = FIXED_MODEL_ID) -> tuple[nn.Module, tuple[str, ...], Compose, dict[str, Any]]:
+    """Nạp (hoặc lấy từ bộ nhớ đệm) duy nhất mô hình Stage 2 tốt nhất đã cố định."""
+    path = find_checkpoint(FIXED_MODEL_ID)
     if path is None:
         raise FileNotFoundError(
-            f"Không tìm thấy checkpoint cho mô hình '{model_id}' trong {MODEL_DIR}. "
-            f"Hãy huấn luyện mô hình hoặc đặt checkpoint đúng tên vào thư mục models/."
+            "Không tìm thấy tệp trọng số tích hợp sẵn hoặc checkpoint cục bộ."
         )
 
     mtime_ns = path.stat().st_mtime_ns
-    cache_key = (model_id, mtime_ns)
+    cache_key = (str(path), mtime_ns)
     with _model_lock:
         if cache_key in _model_cache:
             return _model_cache[cache_key]
 
-        title = _model_title(model_id)
-        notify(f"Đang nạp checkpoint '{title}' từ {path.name}…")
+        notify("Đang khởi tạo hệ thống phân loại…")
         checkpoint = torch.load(path, map_location="cpu", weights_only=True)
         if not isinstance(checkpoint, Mapping):
-            raise ValueError("Checkpoint phải là state_dict hoặc dictionary.")
+            raise ValueError("Định dạng tệp trọng số không hợp lệ.")
         metadata = checkpoint.get("metadata", {}) or {}
-        state_dict = checkpoint.get("model_state_dict", checkpoint.get("state_dict", checkpoint))
+        raw_state = checkpoint.get("model_state_dict", checkpoint.get("state_dict", checkpoint))
+        state_dict = _restore_fp32_state_dict(raw_state)
 
         classes = tuple(metadata.get("classes") or metadata.get("class_names") or DEFAULT_CLASSES)
-        image_size = int(metadata.get("image_size") or DEFAULT_IMAGE_SIZE)
-        attention_layer = infer_attention_layer(model_id, state_dict)
+        image_size = int(metadata.get("image_size") or FIXED_IMAGE_SIZE or DEFAULT_IMAGE_SIZE)
+        attention_layer = (
+            FIXED_ATTENTION_LAYER
+            if path == BUNDLED_WEIGHTS_PATH
+            else infer_attention_layer(FIXED_MODEL_ID, state_dict)
+        )
 
         model = create_resnet18(
-            model_id,
+            FIXED_MODEL_ID,
             num_classes=len(classes),
             pretrained=False,
             attention_layer=attention_layer,
@@ -344,9 +317,9 @@ def load_model(model_id: str) -> tuple[nn.Module, tuple[str, ...], Compose, dict
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         model.to(device).eval()
 
-        info = {"checkpoint": path.name, "image_size": image_size, **metadata}
+        info = {"image_size": image_size}
         _model_cache[cache_key] = (model, classes, build_transform(image_size), info)
-        notify(f"Đã nạp xong mô hình '{title}' ({path.name}) trên {device.type.upper()}.")
+        notify(f"Hệ thống sẵn sàng ({device.type.upper()}).")
         return _model_cache[cache_key]
 
 
@@ -424,13 +397,12 @@ def _build_gradcam_payload(
     }
 
 
-def predict_with_gradcam(model_id: str, image: Image.Image) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
-    """Dự đoán một ảnh kèm bản đồ Grad-CAM cho lớp có xác suất cao nhất."""
-    model, classes, transform, _ = load_model(model_id)
+def predict_with_gradcam(image: Image.Image, model_id: str | None = None) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    """Dự đoán một ảnh bằng mô hình Stage 2 cố định kèm bản đồ Grad-CAM cho lớp cao nhất."""
+    model, classes, transform, _ = load_model(FIXED_MODEL_ID)
     device = next(model.parameters()).device
     batch = transform(image).unsqueeze(0).to(device)
-    arch = MODEL_REGISTRY[model_id]["arch"]
-    target = _select_gradcam_target(model, arch)
+    target = _select_gradcam_target(model, FIXED_ARCH)
 
     gradcam_payload: dict[str, Any] | None = None
     probs: list[float] | None = None
@@ -462,9 +434,9 @@ def predict_with_gradcam(model_id: str, image: Image.Image) -> tuple[list[dict[s
     return results, gradcam_payload
 
 
-def predict(model_id: str, image: Image.Image) -> list[dict[str, Any]]:
+def predict(image: Image.Image) -> list[dict[str, Any]]:
     """Dự đoán một ảnh. Trả về danh sách {label, confidence (%)} sắp xếp giảm dần."""
-    results, _ = predict_with_gradcam(model_id, image)
+    results, _ = predict_with_gradcam(image)
     return results
 
 
@@ -516,11 +488,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         route = self.path.split("?", 1)[0]
         if route == "/api/health":
-            models = []
-            for model_id in MODEL_REGISTRY:
-                ckpt = find_checkpoint(model_id)
-                models.append({"id": model_id, "available": ckpt is not None, "checkpoint": ckpt.name if ckpt else None})
-            self._json({"status": "ok", "models": models, "classes": list(DEFAULT_CLASSES)})
+            ready = find_checkpoint(FIXED_MODEL_ID) is not None
+            self._json({"status": "ok", "ready": ready, "classes": list(DEFAULT_CLASSES)})
             return
         if route == "/api/status":
             try:
@@ -552,13 +521,11 @@ class Handler(BaseHTTPRequestHandler):
             raw, mime = fields["image"]
             if mime not in ALLOWED_MIME:
                 raise ValueError("Chỉ nhận ảnh JPG, PNG, WEBP hoặc BMP.")
-            model_id = fields.get("model", (b"", None))[0].decode("utf-8").strip()
-
             image = open_image(raw)
             started = time.perf_counter()
-            predictions, gradcam = predict_with_gradcam(model_id, image)
+            predictions, gradcam = predict_with_gradcam(image)
             elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
-            self._json({"model": model_id, "elapsed_ms": elapsed_ms, "predictions": predictions, "gradcam": gradcam})
+            self._json({"elapsed_ms": elapsed_ms, "predictions": predictions, "gradcam": gradcam})
         except FileNotFoundError as error:
             self._error(str(error), HTTPStatus.SERVICE_UNAVAILABLE)
         except (ValueError, KeyError, RuntimeError) as error:
@@ -809,9 +776,8 @@ def run_server(host: str = "127.0.0.1", port: int = 8000, open_browser: bool = F
             print_phone_hint(f"https://{lan_ip}:{port}")
         else:
             print(f"📱 Điện thoại cùng Wi-Fi: http://{lan_ip}:{port}  (thêm --https để dùng camera trực tiếp)")
-    for model_id in MODEL_REGISTRY:
-        ckpt = find_checkpoint(model_id)
-        print(f"   • {model_id:<17} {'✔ ' + ckpt.name if ckpt else '✘ chưa có checkpoint trong models/'}")
+    ready = find_checkpoint(FIXED_MODEL_ID) is not None
+    print(f"   • Trạng thái trọng số: {'✔ Sẵn sàng' if ready else '✘ Không tìm thấy trọng số'}")
     if open_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:
@@ -1231,13 +1197,15 @@ a { color: inherit; }
 .model-card.is-unavailable { opacity: .55; }
 .model-card__warn { display: block; margin-top: 8px; font-size: 12px; color: #FFC2D8; }
 
+/* Thanh trạng thái trên topbar */
 .mode-pill {
-  display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px;
-  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12);
-  font-size: 12.5px; color: rgba(235, 241, 255, .85);
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px;
+  background: var(--white); border: 1px solid var(--line);
+  font-size: 13px; font-weight: 600; color: var(--navy-800);
+  white-space: nowrap; box-shadow: var(--shadow-sm);
 }
 .mode-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: #9AA6C2; }
-.mode-pill[data-mode="real"] .mode-pill__dot { background: #34D399; box-shadow: 0 0 0 4px rgba(52, 211, 153, .2); }
+.mode-pill[data-mode="real"] .mode-pill__dot { background: #10B981; box-shadow: 0 0 0 4px rgba(16, 185, 129, .2); }
 .mode-pill[data-mode="mock"] .mode-pill__dot { background: var(--pink); box-shadow: 0 0 0 4px rgba(255, 77, 141, .2); }
 
 /* Thanh hẹp (rail) khi thu gọn */
@@ -1270,12 +1238,10 @@ a { color: inherit; }
 
 /* Vùng làm việc */
 .workspace {
-  margin-left: var(--sb);
+  margin-left: 0;
   padding: 26px clamp(20px, 3.5vw, 48px) 64px;
   outline: none;
-  transition: margin-left .42s var(--ease-io);
 }
-.shell[data-sidebar="collapsed"] .workspace { margin-left: var(--rail); }
 .workspace > * { max-width: 1080px; margin-inline: auto; }
 
 .topbar { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
@@ -1711,7 +1677,7 @@ a { color: inherit; }
           <h2 class="how__title" id="how-title">Cách hoạt động</h2>
           <ol class="how__steps">
             <li><span class="how__num">01</span><strong>Đưa ảnh vào</strong><span>Tải ảnh từ máy hoặc chụp trực tiếp bằng camera.</span></li>
-            <li><span class="how__num">02</span><strong>Chọn mô hình</strong><span>Chọn mô hình phân loại phù hợp ở thanh bên.</span></li>
+            <li><span class="how__num">02</span><strong>Phân tích AI</strong><span>Hệ thống tự động nhận diện vật liệu rác từ ảnh đã chọn.</span></li>
             <li><span class="how__num">03</span><strong>Nhận kết quả</strong><span>Xem loại rác, xác suất dự đoán và hướng dẫn xử lý.</span></li>
           </ol>
         </section>
@@ -1725,44 +1691,7 @@ a { color: inherit; }
        MÀN HÌNH 2 – DỰ ĐOÁN LOẠI RÁC
        =================================================================== -->
   <div class="view view-predict" id="view-predict" hidden>
-    <div class="shell" id="shell" data-sidebar="open">
-
-      <!-- Thanh bên: chọn mô hình -->
-      <aside class="sidebar" id="sidebar" aria-label="Chọn mô hình">
-        <div class="sidebar__inner">
-          <div class="sidebar__head">
-            <a class="brand brand--sm" href="#" data-action="back" aria-label="Về trang mở đầu">
-              <span class="brand__mark" aria-hidden="true">
-                <svg viewBox="0 0 32 32" width="26" height="26"><path d="M16 5c6 3.5 8.5 8.5 7.2 13.4C22 23.6 17.4 26 12.6 25c0-7 1.6-13 3.4-20z" fill="currentColor"/></svg>
-              </span>
-              <span class="brand__name" data-bind="project.name">EcoSort AI</span>
-            </a>
-          </div>
-
-          <div class="sidebar__section">
-            <h2 class="sidebar__title" id="model-title">Chọn mô hình</h2>
-            <p class="sidebar__hint">Chỉ chọn một mô hình cho mỗi lần dự đoán.</p>
-            <div class="model-list" id="model-list" role="radiogroup" aria-labelledby="model-title"></div>
-          </div>
-
-          <div class="sidebar__foot">
-            <div class="mode-pill" id="mode-pill" data-mode="checking">
-              <span class="mode-pill__dot" aria-hidden="true"></span>
-              <span id="mode-text">Đang kiểm tra máy chủ…</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Thanh hẹp khi thu gọn -->
-        <div class="rail" id="rail">
-          <div class="rail__models" id="rail-models" role="group" aria-label="Chọn nhanh mô hình"></div>
-        </div>
-
-        <button class="sidebar__toggle" id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Thu gọn thanh chọn mô hình">
-          <svg viewBox="0 0 24 24" class="icon"><path d="M15 6l-6 6 6 6"/></svg>
-        </button>
-      </aside>
-      <div class="scrim" id="scrim" hidden></div>
+    <div class="shell" id="shell">
 
       <!-- Vùng làm việc -->
       <main class="workspace" id="workspace" tabindex="-1">
@@ -1775,10 +1704,10 @@ a { color: inherit; }
             <p class="topbar__crumb">Chức năng</p>
             <h1 id="predict-title">Dự đoán loại rác</h1>
           </div>
-          <button class="btn btn--outline btn--sm topbar__models" id="drawer-open" type="button" aria-controls="sidebar" aria-expanded="false">
-            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
-            <span id="drawer-model-name">Mô hình</span>
-          </button>
+          <div class="mode-pill" id="mode-pill" data-mode="checking">
+            <span class="mode-pill__dot" aria-hidden="true"></span>
+            <span id="mode-text">Đang kiểm tra…</span>
+          </div>
         </header>
 
         <div class="source-bar stagger" style="--i:1" role="group" aria-label="Chọn nguồn ảnh">
@@ -1908,7 +1837,6 @@ a { color: inherit; }
               <p class="r-main__name" id="r-name">—</p>
               <p class="r-main__meta">
                 <span class="tag" id="r-recyclable">Tái chế được</span>
-                <span>Mô hình: <strong id="r-model">—</strong></span>
               </p>
             </article>
 
@@ -2079,16 +2007,15 @@ a { color: inherit; }
   /* ---------------------------------------------------------------------------
    * DỮ LIỆU GIẢ LẬP – chờ 1,5–2,5 giây, trả về xác suất ngẫu nhiên có tổng 100%.
    * ------------------------------------------------------------------------- */
-  function mockPredict(modelId) {
+  function mockPredict() {
     const [min, max] = CFG.api.mockDelayMs;
     const delay = min + Math.random() * (max - min);
     return new Promise((resolve) => {
       setTimeout(() => {
-        // Lũy thừa để thường có một loại trội hẳn (giống mô hình thật).
+        // Lũy thừa để thường có một loại trội hẳn.
         const weights = CFG.classes.map(() => Math.pow(Math.random(), 4));
         const total = weights.reduce((s, w) => s + w, 0) || 1;
         resolve({
-          model: modelId,
           elapsed_ms: Math.round(delay),
           predictions: CFG.classes.map((c, i) => ({ label: c.key, confidence: weights[i] / total })),
         });
@@ -2097,14 +2024,12 @@ a { color: inherit; }
   }
 
   /* ---------------------------------------------------------------------------
-   * LỆNH GỌI THẬT – POST [URL API] gửi ảnh + mô hình.
+   * LỆNH GỌI THẬT – POST [URL API] gửi ảnh.
    * Máy chủ trả về: { predictions: [ { label, confidence } ] }
-   * >>> Nếu bạn dùng API khác, chỉ cần sửa hàm này (hoặc predictUrl trong config.js). <<<
    * ------------------------------------------------------------------------- */
-  async function realPredict(imageFile, modelId) {
+  async function realPredict(imageFile) {
     const form = new FormData();
     form.append("image", imageFile, imageFile.name || "image.jpg");
-    form.append("model", modelId);
 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), CFG.api.timeoutMs);
@@ -2128,14 +2053,12 @@ a { color: inherit; }
   }
 
   /** HÀM DUY NHẤT để gọi mô hình. */
-  async function predictWaste(imageFile, modelId) {
+  async function predictWaste(imageFile) {
     if (!imageFile) throw new Error("Chưa có ảnh để dự đoán.");
-    if (!modelId) throw new Error("Chưa chọn mô hình.");
     const mode = await detectMode();
     const started = performance.now();
-    const data = mode === "real" ? await realPredict(imageFile, modelId) : await mockPredict(modelId);
+    const data = mode === "real" ? await realPredict(imageFile) : await mockPredict();
     return {
-      modelId,
       isMock: mode !== "real",
       elapsedMs: Math.round(data.elapsed_ms != null ? data.elapsed_ms : performance.now() - started),
       predictions: normalize(data.predictions),
@@ -2161,7 +2084,6 @@ a { color: inherit; }
   const fmtPct = (n) => `${Number(n).toFixed(1).replace(".", ",")}%`;
 
   const state = {
-    modelId: CFG.models.some((m) => m.id === CFG.defaultModelId) ? CFG.defaultModelId : null,
     imageFile: null,
     imageUrl: null,
     stream: null,
@@ -2169,7 +2091,6 @@ a { color: inherit; }
     busy: false,
     transitioning: false,
     mode: "checking",
-    serverModels: null,
   };
 
   /* ---------------------------------------------------------------------------
@@ -2272,100 +2193,12 @@ a { color: inherit; }
   function goHome(trigger) {
     if (state.busy) return;
     stopCamera();
-    closeDrawer();
     switchView($("view-predict"), $("view-home"), trigger, { reverse: true, focusEl: $("features") });
   }
 
   /* ---------------------------------------------------------------------------
-   * 3. Thanh bên chọn mô hình (Desktop collapse + Mobile drawer)
+   * 3. Trạng thái máy chủ
    * ------------------------------------------------------------------------- */
-  const isMobileLayout = () => window.matchMedia("(max-width: 900px)").matches;
-
-  function openDrawer() {
-    $("shell").dataset.drawer = "open";
-    const scrim = $("scrim");
-    scrim.hidden = false;
-    requestAnimationFrame(() => scrim.classList.add("is-visible"));
-    $("drawer-open").setAttribute("aria-expanded", "true");
-    $("sidebar-toggle").setAttribute("aria-label", "Đóng thanh chọn mô hình");
-  }
-
-  function closeDrawer() {
-    const shell = $("shell");
-    if (shell.dataset.drawer !== "open") return;
-    delete shell.dataset.drawer;
-    const scrim = $("scrim");
-    scrim.classList.remove("is-visible");
-    setTimeout(() => { if (shell.dataset.drawer !== "open") scrim.hidden = true; }, 320);
-    $("drawer-open").setAttribute("aria-expanded", "false");
-    $("sidebar-toggle").setAttribute("aria-label", "Thu gọn thanh chọn mô hình");
-  }
-
-  function toggleSidebar() {
-    if (isMobileLayout()) {
-      if ($("shell").dataset.drawer === "open") closeDrawer();
-      else openDrawer();
-      return;
-    }
-    const shell = $("shell");
-    const collapsed = shell.dataset.sidebar === "collapsed";
-    shell.dataset.sidebar = collapsed ? "open" : "collapsed";
-    $("sidebar-toggle").setAttribute("aria-expanded", String(collapsed));
-    $("sidebar-toggle").setAttribute("aria-label", collapsed ? "Thu gọn thanh chọn mô hình" : "Mở rộng thanh chọn mô hình");
-  }
-
-  function renderModels() {
-    const list = $("model-list");
-    const rail = $("rail-models");
-    list.innerHTML = "";
-    rail.innerHTML = "";
-
-    CFG.models.forEach((m) => {
-      const selected = m.id === state.modelId;
-      const unavailable = state.mode === "real" && state.serverModels && state.serverModels[m.id] === false;
-
-      const label = document.createElement("label");
-      label.className = `model-card${selected ? " is-selected" : ""}${unavailable ? " is-unavailable" : ""}`;
-      label.innerHTML = `
-        <input type="radio" name="model" value="${escapeHtml(m.id)}" ${selected ? "checked" : ""} />
-        <span class="model-card__check" aria-hidden="true">
-          <svg viewBox="0 0 24 24" class="icon"><path d="M5 13l4 4L19 7"/></svg>
-        </span>
-        <span class="model-card__top">
-          <span class="model-card__name">${escapeHtml(m.name)}</span>
-          ${m.badge ? `<span class="model-card__badge">${escapeHtml(m.badge)}</span>` : ""}
-        </span>
-        <span class="model-card__desc">${escapeHtml(m.description)}</span>
-        ${unavailable ? `<span class="model-card__warn">Chưa có checkpoint trong models/</span>` : ""}
-      `;
-      label.querySelector("input").addEventListener("change", () => selectModel(m.id));
-      list.appendChild(label);
-
-      const rbtn = document.createElement("button");
-      rbtn.type = "button";
-      rbtn.className = `rail-btn${selected ? " is-selected" : ""}`;
-      rbtn.textContent = m.short || m.name.slice(0, 2).toUpperCase();
-      rbtn.title = m.name;
-      rbtn.setAttribute("aria-label", `Chọn mô hình ${m.name}`);
-      rbtn.setAttribute("aria-pressed", String(selected));
-      rbtn.addEventListener("click", () => selectModel(m.id));
-      rail.appendChild(rbtn);
-    });
-
-    const active = CFG.models.find((m) => m.id === state.modelId);
-    $("drawer-model-name").textContent = active ? active.name : "Chọn mô hình";
-    updatePredictBar();
-  }
-
-  function selectModel(id) {
-    if (state.busy) return;
-    state.modelId = id;
-    renderModels();
-    const active = CFG.models.find((m) => m.id === id);
-    if (active) announce(`Đã chọn mô hình ${active.name}`);
-    if (isMobileLayout()) closeDrawer();
-  }
-
   async function checkBackendStatus() {
     const pill = $("mode-pill");
     const text = $("mode-text");
@@ -2373,22 +2206,13 @@ a { color: inherit; }
     state.mode = mode;
 
     if (mode === "real") {
-      try {
-        const res = await fetch(CFG.api.healthUrl, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          const map = {};
-          (data.models || []).forEach((m) => { map[m.id] = Boolean(m.available); });
-          state.serverModels = map;
-        }
-      } catch (_) { /* bỏ qua */ }
       pill.dataset.mode = "real";
-      text.textContent = "Đã kết nối mô hình AI";
+      text.textContent = "Hệ thống sẵn sàng";
     } else {
       pill.dataset.mode = "mock";
       text.textContent = "Chế độ giả lập (chưa nối server)";
     }
-    renderModels();
+    updatePredictBar();
   }
 
   /* ---------------------------------------------------------------------------
@@ -2563,16 +2387,9 @@ a { color: inherit; }
     bar.hidden = !hasImage;
     if (!hasImage) return;
 
-    if (!state.modelId) {
-      btn.disabled = true;
-      hint.textContent = "Hãy chọn một mô hình ở thanh bên trái để tiếp tục.";
-      hint.classList.add("is-warn");
-    } else {
-      btn.disabled = state.busy;
-      const model = CFG.models.find((m) => m.id === state.modelId);
-      hint.textContent = model ? `Sẽ dự đoán bằng ${model.name}` : "";
-      hint.classList.remove("is-warn");
-    }
+    btn.disabled = state.busy;
+    hint.textContent = "";
+    hint.classList.remove("is-warn");
   }
 
   function setBusy(busy) {
@@ -2598,7 +2415,7 @@ a { color: inherit; }
   }
 
   async function runPredict() {
-    if (!state.imageFile || !state.modelId || state.busy) return;
+    if (!state.imageFile || state.busy) return;
     $("error-card").hidden = true;
     $("results").hidden = true;
     $("results").classList.remove("is-shown");
@@ -2606,7 +2423,6 @@ a { color: inherit; }
     setBusy(true);
     announce("Đang dự đoán loại rác…");
 
-    // Theo dõi thông báo (tải/nạp checkpoint) trong lúc chờ dự đoán.
     const collected = [];
     const loadingText = $("loading-text");
     let lastId = 0;
@@ -2621,17 +2437,13 @@ a { color: inherit; }
       });
     };
     if (state.mode === "real" && CFG.api.statusUrl) {
-      const base = await fetchNotices(Number.MAX_SAFE_INTEGER); // chỉ để lấy id mới nhất
+      const base = await fetchNotices(Number.MAX_SAFE_INTEGER);
       lastId = base ? base.latest : 0;
       timer = setInterval(pull, 700);
     }
 
     try {
-      const res = await API.predictWaste(state.imageFile, state.modelId);
-      if (state.serverModels && state.serverModels[state.modelId] === false) {
-        state.serverModels[state.modelId] = true;
-        renderModels();
-      }
+      const res = await API.predictWaste(state.imageFile);
       renderResults(res);
     } catch (err) {
       $("error-text").textContent = (err && err.message) || "Không thể dự đoán. Vui lòng thử lại.";
@@ -2659,11 +2471,8 @@ a { color: inherit; }
       steps: ["Kiểm tra hướng dẫn phân loại rác tại địa phương."],
       notes: "Chưa có khuyến nghị riêng cho nhãn này trong cấu hình.",
     };
-    const model = CFG.models.find((m) => m.id === res.modelId);
-
     // 1. Kết quả chính
     $("r-name").textContent = cls.name;
-    $("r-model").textContent = model ? model.name : res.modelId;
     const recEl = $("r-recyclable");
     recEl.textContent = cls.recyclable ? "Tái chế được" : "Không tái chế";
     recEl.classList.toggle("is-no", !cls.recyclable);
@@ -2708,7 +2517,7 @@ a { color: inherit; }
         </li>`)
       .join("");
 
-    $("r-time").textContent = `${res.elapsedMs} ms · ${res.isMock ? "Dữ liệu giả lập" : "Mô hình PyTorch"}`;
+    $("r-time").textContent = res.isMock ? `${res.elapsedMs} ms · Dữ liệu giả lập` : `${res.elapsedMs} ms`;
 
     // 5. Grad-CAM
     const gcCard = $("gradcam-card");
@@ -2718,7 +2527,7 @@ a { color: inherit; }
       $("gradcam-orig").src = state.imageUrl || $("preview-img").getAttribute("src") || "";
       updateGradcamView();
       $("gradcam-desc").textContent =
-        `Vùng màu nóng (đỏ/vàng) cho biết khu vực mô hình tập trung để dự đoán "${cls.name}" (tầng ${res.gradcam.target_layer}).`;
+        `Vùng màu nóng (đỏ/vàng) cho biết khu vực AI tập trung để dự đoán "${cls.name}".`;
       gcCard.hidden = false;
     } else {
       state.gradcam = null;
@@ -2763,10 +2572,6 @@ a { color: inherit; }
     document.querySelectorAll('[data-action="back"]').forEach((el) => {
       el.addEventListener("click", (e) => { e.preventDefault(); goHome(el); });
     });
-
-    $("sidebar-toggle").addEventListener("click", toggleSidebar);
-    $("drawer-open").addEventListener("click", openDrawer);
-    $("scrim").addEventListener("click", closeDrawer);
 
     const openPicker = () => { if (!state.busy) $("file-input").click(); };
     $("btn-upload").addEventListener("click", openPicker);
@@ -2822,14 +2627,12 @@ a { color: inherit; }
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        closeDrawer();
         if ($("stage").dataset.state === "camera") closeCamera();
       }
     });
   }
 
   bindConfig();
-  renderModels();
   bindEvents();
 })();
 

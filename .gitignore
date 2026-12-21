@@ -55,6 +55,10 @@ src/certs/
 *.bin
 *.tar.gz
 
+# Giữ lại trọng số Stage 2 gọn nhẹ tích hợp sẵn cho ứng dụng web EcoSort AI
+!src/weights/
+!src/weights/ecosort_stage2_best.pt
+
 # Bỏ qua nội dung trong thư mục models nhưng giữ lại các file .gitkeep
 models/*
 !models/**/.gitkeep
