@@ -73,7 +73,21 @@ results/confusion_matrix/*
 !results/.gitkeep
 
 # =====================================================================
-# 6. BÁO CÁO & SLIDES (CHỈ GIỮ CỤC BỘ, KHÔNG ĐẨY LÊN GITHUB)
+# 6. BÁO CÁO, SLIDES & SCRIPT PHỤ (CHỈ GIỮ CỤC BỘ, KHÔNG ĐẨY LÊN GITHUB)
 # =====================================================================
 report/
 slides/
+notebooks/kernel-metadata.json
+src/data/build_waste_context_filtered.py
+src/data/build_waste_merged_paper_trash_v3.py
+src/data/build_waste_verified_context_v2.py
+src/data/prepare_trashnet6.py
+src/data/requirements-data.txt
+src/data/README.md
+src/experiments/create_submission_note_docx.py
+src/experiments/polish_and_print.py
+src/experiments/polish_figures.py
+src/experiments/generate_hard_gradcam_grid.py
+src/experiments/eda_waste_vs_general.py
+src/experiments/build_confusing_dataset.py
+src/experiments/eval_confusing_and_calibration.py

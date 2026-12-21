@@ -2,9 +2,8 @@
 
 Đồ án học phần **Thị giác máy tính (MAT3562)** — Nhóm 38, Trường Đại học Khoa học Tự nhiên, ĐHQGHN (VNU-HUS).
 
-Hệ thống phân loại ảnh rác thải thành 6 nhóm vật liệu: `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`; tích hợp ba cơ chế Attention (**SMM**, **CBAM**, **ECA-Net**) với khởi tạo Identity ($2\sigma(0)=1{,}0$), trực quan hóa vùng chú ý **Grad-CAM**, bộ thực nghiệm kiểm chứng đặc thù miền ảnh rác (`H1`–`H7`, `confusing_waste_v1`, *Temperature Scaling*) và ứng dụng web **EcoSort AI** ([src/app.py](src/app.py)).
+Hệ thống phân loại ảnh rác thải thành 6 nhóm vật liệu: `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`; tích hợp ba cơ chế Attention (**SMM**, **CBAM**, **ECA-Net**) với khởi tạo Identity ($2\sigma(0)=1{,}0$), trực quan hóa vùng chú ý **Grad-CAM**, thực nghiệm đối chứng miền ảnh rác vs tổng quát và ứng dụng web **EcoSort AI** ([src/app.py](src/app.py)).
 
-- **Ghi chú dữ liệu:** [src/data/README.md](src/data/README.md)
 - **Tổng hợp kết quả:** [results/results_summary.md](results/results_summary.md)
 
 ---
@@ -18,19 +17,19 @@ waste-classification/
 ├── notebooks/                          # Notebook huấn luyện trên Kaggle/Colab
 ├── results/
 │   ├── results_summary.md              # Bảng tổng hợp độ chính xác chuẩn hóa
-│   ├── domain_experiments/             # Kết quả JSON/CSV/PNG thí nghiệm H1–H7 & calibration
+│   ├── domain_experiments/             # Kết quả JSON/CSV/PNG các thí nghiệm đã chạy
 │   └── <run>/                          # Nhật ký huấn luyện, metrics, confusion matrix & Grad-CAM
 ├── src/
 │   ├── config.yml                      # Cấu hình tập trung (stage, seed, siêu tham số)
 │   ├── app.py                          # Ứng dụng web một tệp EcoSort AI (HTTP/HTTPS/Streamlit)
 │   ├── weights/
-│   │   └── ecosort_stage2_best.pt      # Trọng số Stage 2 nén gọn tích hợp sẵn cho app.py (21,4 MB)
-│   ├── data/                           # Script xây dựng dữ liệu & DataLoader/augmentation
+│   │   └── ecosort_stage2_best.pt      # Trọng số Stage 2 tích hợp sẵn cho app.py (21,4 MB)
+│   ├── data/dataset.py                 # Tìm ảnh, chia tập tất định, DataLoader & augmentation
 │   ├── models/resnet18.py              # ResNet-18, AttentionBasicBlock, SMM, CBAM, ECA
 │   ├── training/                       # Vòng lặp train, warm-up 5 ep, ReduceLROnPlateau, EarlyStop
 │   ├── evaluation/                     # Độ đo phân loại, evaluate.py, run_analysis.py
 │   ├── explainability/gradcam.py       # Grad-CAM gắn hook tại layer4[-1]
-│   ├── experiments/                    # Thí nghiệm đối chứng miền rác vs tổng quát & calibration
+│   ├── experiments/                    # Thí nghiệm đối chứng miền rác vs tổng quát & train tùy chỉnh
 │   └── test/                           # Kiểm thử tự động (pytest / unittest & smoke test)
 ├── requirements.txt
 └── README.md
@@ -72,7 +71,7 @@ Các điểm cuối REST API: `GET /api/health`, `GET /api/status?since=<N>`, `P
 
 ---
 
-## 4. Chuẩn bị dữ liệu (để huấn luyện, đánh giá & chạy thực nghiệm)
+## 4. Chuẩn bị dữ liệu (để huấn luyện, đánh giá & thực nghiệm đối chứng)
 
 Đặt dữ liệu vào đúng cấu trúc 6 thư mục lớp bên trong `data/raw/`:
 
@@ -104,7 +103,7 @@ python -m zipfile -e data/external_sources/trashnet/dataset-resized.zip data/raw
 Tệp cấu hình tập trung là [src/config.yml](src/config.yml) (hỗ trợ 5 kiến trúc: `resnet18_scratch`, `resnet18_fine_tune`, `resnet18_smm`, `resnet18_eca`, `resnet18_cbam`).
 
 ```powershell
-# 1. Chạy kiểm thử tự động & kiểm tra forward pass
+# 1. Kiểm thử đơn vị (không cần dataset) & kiểm tra DataLoader/forward pass (cần dataset)
 python -m pytest src/test/test_attention_checkpoint_layers.py src/test/test_app_checkpoint_selection.py -v
 python -m src.test.test
 
@@ -146,19 +145,16 @@ Chi tiết toàn bộ run được ghi trong [results/results_summary.md](result
 
 ---
 
-## 7. Thực nghiệm miền ảnh rác (`H1`–`H7` & Calibration)
+## 7. Thực nghiệm đối chứng miền rác vs tổng quát
 
-Các script thí nghiệm dưới đây yêu cầu bộ ảnh rác (Stage 1 & Stage 2) và `Imagenette-6` đặt tại `data/external_sources/imagenette2-320/`:
+Yêu cầu bộ **TrashNet** (`data/raw/trashnet/`) và **Imagenette-6** (`data/external_sources/imagenette2-320/`):
 
 ```powershell
-# Phân tích đặc trưng vật lý ảnh (H7), đối chứng hai miền (H1–H6) và quét ft_lr
-python -m src.experiments.eda_waste_vs_general
 python -m src.experiments.run_paired_ablations
 python -m src.experiments.run_ftlr_paired_check
 
-# Sinh bộ kiểm thử confusing_waste_v1 và đánh giá Temperature Scaling
-python -m src.experiments.build_confusing_dataset
-python -m src.experiments.eval_confusing_and_calibration
+# Huấn luyện Stage 2 tùy chỉnh (AMP fp16, chọn rõ tầng Attention 3/4)
+python -m src.experiments.train_stage2_custom --model resnet18_cbam --attention-layer 3 --aug-profile repo_default
 ```
 
 > Các kết quả có thể lệch nhẹ giữa phiên bản PyTorch, torchvision, CUDA/GPU và driver; `seed = 2826` đảm bảo tính tái lập của phép chia dữ liệu và giảm nhiễu ngẫu nhiên giữa các lần chạy.

@@ -4,7 +4,6 @@ torchvision>=0.15.0
 numpy>=1.24.0
 PyYAML>=6.0
 Pillow>=9.5.0
-tqdm>=4.65.0
 
 # Evaluation, Statistics & Visualization
 scikit-learn>=1.3.0
@@ -12,16 +11,10 @@ scipy>=1.10.0
 matplotlib>=3.7.0
 pandas>=2.0.0
 
-# Data Pipeline & Domain Experiments
-opencv-python>=4.8.0
-requests>=2.31.0
-pyarrow>=12.0.0
-
 # Web App (EcoSort AI: HTTP / HTTPS / QR / Streamlit)
 streamlit>=1.30.0
 cryptography>=41.0.0
 qrcode>=7.4.0
 
-# Testing & Submission Utilities
+# Testing
 pytest>=7.4.0
-python-docx>=1.0.0
