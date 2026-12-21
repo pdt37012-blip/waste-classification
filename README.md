@@ -4,7 +4,8 @@
 
 Hệ thống phân loại ảnh rác thải thành 6 nhóm vật liệu: `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`; tích hợp ba cơ chế Attention (**SMM**, **CBAM**, **ECA-Net**) với khởi tạo Identity ($2\sigma(0)=1{,}0$), trực quan hóa vùng chú ý **Grad-CAM**, thực nghiệm kiểm chứng đặc thù miền ảnh rác (`H1`–`H7`, `confusing_waste_v1`, *Temperature Scaling*) và ứng dụng web thời gian thực **EcoSort AI** (`src/app.py`).
 
-- **Báo cáo PDF:** [report/comprehensive_report/Bao_cao_Nhom38_MAT3562.pdf](report/comprehensive_report/Bao_cao_Nhom38_MAT3562.pdf)
+- **Báo cáo PDF:** [report/Bao_cao_Nhom38_MAT3562.pdf](report/Bao_cao_Nhom38_MAT3562.pdf)
+- **Ghi chú cuối:** [report/Ghi_chu_Nhom38_MAT3562_BW.docx](report/Ghi_chu_Nhom38_MAT3562_BW.docx)
 - **Slide thuyết trình:** [slides/slides.pdf](slides/slides.pdf)
 - **Ghi chú dữ liệu:** [report/data_preparation_report.md](report/data_preparation_report.md) · [src/data/README.md](src/data/README.md)
 
@@ -22,9 +23,10 @@ waste-classification/
 ├── models/                             # Checkpoint .pt cục bộ (không commit lên Git)
 ├── notebooks/                          # Notebook huấn luyện trên Kaggle/Colab
 ├── report/
-│   ├── comprehensive_report/           # Mã nguồn LaTeX (main.tex), hình và PDF báo cáo
+│   ├── Bao_cao_Nhom38_MAT3562.pdf      # Báo cáo PDF cuối cùng
+│   ├── main.tex                        # Mã nguồn LaTeX báo cáo chính
+│   ├── Ghi_chu_Nhom38_MAT3562_BW.docx  # Ghi chú giải trình bản cuối (Nhóm 38)
 │   ├── scripts/                        # Script thống kê Stage 2 & sinh biểu đồ báo cáo
-│   ├── dataset_audit/                  # Báo cáo kiểm định chất lượng dữ liệu
 │   └── dataset_metadata/               # Manifest & báo cáo nguồn bộ dữ liệu
 ├── results/
 │   ├── results_summary.md              # Bảng tổng hợp độ chính xác chuẩn hóa
@@ -171,7 +173,7 @@ python -m src.experiments.build_confusing_dataset
 python -m src.experiments.eval_confusing_and_calibration
 
 # Biên dịch lại báo cáo PDF từ LaTeX
-cd report/comprehensive_report
+cd report
 pdflatex -interaction=nonstopmode -jobname=Bao_cao_Nhom38_MAT3562 main.tex
 pdflatex -interaction=nonstopmode -jobname=Bao_cao_Nhom38_MAT3562 main.tex
 ```

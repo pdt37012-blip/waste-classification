@@ -268,7 +268,7 @@ def main():
     plt.subplots_adjust(left=0.02, right=0.98, top=0.90, bottom=0.02)
 
     out1 = EXP_RESULTS_DIR / "confusing_and_calibration" / "gradcam_hard_waste_grid.png"
-    out2 = PROJECT_ROOT / "report" / "comprehensive_report" / "domain_figures" / "gradcam_hard_waste_grid.png"
+    out2 = PROJECT_ROOT / "report" / "domain_figures" / "gradcam_hard_waste_grid.png"
     out_json = EXP_RESULTS_DIR / "confusing_and_calibration" / "gradcam_hard_waste_meta.json"
     out1.parent.mkdir(parents=True, exist_ok=True)
     out2.parent.mkdir(parents=True, exist_ok=True)

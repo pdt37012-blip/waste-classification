@@ -1,7 +1,0 @@
-class,original_mixed_dataset_count,verified_context_count,gap_to_3500,notes
-cardboard,3678,587,2913,RealWaste landfill + 126 facility photos.
-glass,3667,420,3080,RealWaste landfill; facility source had no glass.
-metal,3712,804,2696,RealWaste landfill + 15 facility photos; near duplicates removed.
-paper,4033,504,2996,RealWaste landfill + 4 facility photos.
-plastic,4033,1023,2477,RealWaste landfill + 105 facility photos; near duplicates removed.
-trash,4033,1660,1840,RealWaste misc/organic/vegetation/textile landfill waste.

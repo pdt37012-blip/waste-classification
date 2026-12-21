@@ -159,9 +159,9 @@
 }
 
 % Đường dẫn ảnh gốc
-\newcommand{\figone}{../report/comprehensive_report/stage1_figures}
-\newcommand{\figtwo}{../report/comprehensive_report/stage2_figures}
-\newcommand{\resdir}{../report/comprehensive_report/results}
+\newcommand{\figone}{../report/stage1_figures}
+\newcommand{\figtwo}{../report/stage2_figures}
+\newcommand{\resdir}{../report/results}
 
 \begin{document}
 
@@ -954,7 +954,7 @@
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.57\textwidth}
       \centering
-      \includegraphics[width=\textwidth,height=4.55cm,keepaspectratio]{../report/comprehensive_report/domain_figures/eda_waste_vs_general_features.png}\\[2pt]
+      \includegraphics[width=\textwidth,height=4.55cm,keepaspectratio]{../report/domain_figures/eda_waste_vs_general_features.png}\\[2pt]
       {\scriptsize\color{husgray} Kiểm định KS đều $p < 10^{-14}$ giữa \texttt{Waste V3} và \texttt{Imagenette-6} ($N=900$/miền)}
     \end{column}
     \begin{column}{0.41\textwidth}
@@ -981,7 +981,7 @@
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.61\textwidth}
       \centering
-      \includegraphics[width=\textwidth,height=5.2cm,keepaspectratio]{../report/comprehensive_report/domain_figures/paired_delta_waste_vs_general.png}
+      \includegraphics[width=\textwidth,height=5.2cm,keepaspectratio]{../report/domain_figures/paired_delta_waste_vs_general.png}
     \end{column}
     \begin{column}{0.37\textwidth}
       \begin{greenblock}[top=4pt,bottom=4pt]{Phù hợp Rác -- Hại Tổng quát}
@@ -1005,8 +1005,8 @@
 % =============================================================================
 \begin{frame}{Nhạy cảm trọng lực (H1), Shortcut nền (H5) \& Độ bền Stage 2}
   \centering
-  \includegraphics[width=0.98\textwidth,height=2.95cm,keepaspectratio]{../report/comprehensive_report/domain_figures/paired_h1_h5_deep_dive.png}\\[4pt]
-  \includegraphics[width=0.98\textwidth,height=2.1cm,keepaspectratio]{../report/comprehensive_report/domain_figures/robustness_curves_stage2.png}\\[2pt]
+  \includegraphics[width=0.98\textwidth,height=2.95cm,keepaspectratio]{../report/domain_figures/paired_h1_h5_deep_dive.png}\\[4pt]
+  \includegraphics[width=0.98\textwidth,height=2.1cm,keepaspectratio]{../report/domain_figures/robustness_curves_stage2.png}\\[2pt]
   \begin{summarybar}[top=3pt,bottom=3pt]
     \scriptsize\color{husdark}
     \textbf{Lật dọc zero-shot:} Gen sụp \textbf{$-$22,0\%} vs Rác $-$4,7\% \;\textbar\;
@@ -1020,7 +1020,7 @@
 % =============================================================================
 \begin{frame}{Kiểm chứng đối chứng \texttt{ft\_lr = 0,01} và giả thuyết \texttt{SMM}}
   \centering
-  \includegraphics[width=\textwidth,height=3.55cm,keepaspectratio]{../report/comprehensive_report/domain_figures/ftlr_paired_comparison.png}
+  \includegraphics[width=\textwidth,height=3.55cm,keepaspectratio]{../report/domain_figures/ftlr_paired_comparison.png}
 
   \vspace{0.14cm}
   \begin{columns}[T,onlytextwidth]
@@ -1046,8 +1046,8 @@
 % =============================================================================
 \begin{frame}{Bộ dữ liệu ảnh gây nhầm lẫn (\texttt{confusing\_waste\_v1} -- 3.051 ảnh)}
   \centering
-  \includegraphics[width=\textwidth,height=2.85cm,keepaspectratio]{../report/comprehensive_report/domain_figures/confusing_dataset_showcase.png}\\[3pt]
-  \includegraphics[width=0.96\textwidth,height=2.45cm,keepaspectratio]{../report/comprehensive_report/domain_figures/confusing_groups_accuracy.png}\\[2pt]
+  \includegraphics[width=\textwidth,height=2.85cm,keepaspectratio]{../report/domain_figures/confusing_dataset_showcase.png}\\[3pt]
+  \includegraphics[width=0.96\textwidth,height=2.45cm,keepaspectratio]{../report/domain_figures/confusing_groups_accuracy.png}\\[2pt]
   {\scriptsize\color{husgray} \textbf{G7 (Đổi nền bãi rác):} vật tái chế bị đoán thành \texttt{trash} tăng \textbf{0\% $\to$ 29--44\%} (\texttt{bg-only}: \textbf{64--66\%}) \;\textbar\; \textbf{G6 đa vật thể:} Top-2 bao phủ cả 2 vật \textbf{57--58\%} \;\textbar\; \textbf{G0 (141 lỗi chung):} Top-2 \textbf{48--55\%}}
 \end{frame}
 
@@ -1058,7 +1058,7 @@
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.56\textwidth}
       \centering
-      \includegraphics[width=\textwidth,height=3.6cm,keepaspectratio]{../report/comprehensive_report/domain_figures/temperature_scaling_comparison.png}\\[4pt]
+      \includegraphics[width=\textwidth,height=3.6cm,keepaspectratio]{../report/domain_figures/temperature_scaling_comparison.png}\\[4pt]
       \begin{greenblock}[top=3pt,bottom=3pt]{Hiệu quả sau Temperature Scaling (khớp $T^*$ trên Val)}
         \scriptsize
         $\bullet$ \texttt{CBAM L3} ($T^*$=2,39): ECE \textbf{0,0585$\to$0,0120}, Sai$\ge$99\% \textbf{62$\to$6}.\\[2pt]
@@ -1068,7 +1068,7 @@
     \end{column}
     \begin{column}{0.42\textwidth}
       \centering
-      \includegraphics[width=\textwidth,height=4.8cm,keepaspectratio]{../report/comprehensive_report/domain_figures/gradcam_g7_bg_swap_panel_clean.png}\\[2pt]
+      \includegraphics[width=\textwidth,height=4.8cm,keepaspectratio]{../report/domain_figures/gradcam_g7_bg_swap_panel_clean.png}\\[2pt]
       {\scriptsize\color{husgray} \textbf{Grad-CAM định lượng (\texttt{CBAM L3}):} Insertion AUC \textbf{0,792} (G0) vs \textbf{0,620} (G1 lóa sáng); cosine đổi nền G7 = \textbf{0,805}.}
     \end{column}
   \end{columns}
