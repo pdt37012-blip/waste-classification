@@ -1,0 +1,22 @@
+exp_id,group,label,waste_acc,waste_f1,delta_waste,general_acc,general_f1,delta_general,domain_gap_dw_minus_dg
+BASE,BASE,"BASE (RGB, No Blur, Crop 0.7, HFlip+Rot15)",89.2,0.8754,0.0,96.31,0.9633,0.0,0.0
+H1_vflip,H1_Orientation,H1: + VerticalFlip,91.04,0.8956,1.84,95.92,0.959,-0.4,2.24
+H1_rot90,H1_Orientation,H1: + VFlip + Rot(90°×k),92.36,0.9133,3.16,95.13,0.9512,-1.19,4.35
+H1_rot180,H1_Orientation,H1: + VFlip + Rot(±180°),88.8,0.8766,-0.4,93.15,0.9311,-3.16,2.77
+H2_grayscale,H2_Color,H2: Grayscale (no RGB),86.43,0.8439,-2.77,93.15,0.9316,-3.16,0.4
+H2_hue_sat_strong,H2_Color,H2: Strong Hue/Sat Jitter,87.88,0.8591,-1.32,95.78,0.958,-0.53,-0.79
+H2_bright_contrast,H2_Color,H2: Lighting Only (B/C),90.38,0.8916,1.19,96.71,0.9671,0.4,0.79
+H3_blur_p02,H3_Frequency,H3: GaussianBlur p=0.2,90.78,0.8909,1.58,95.92,0.9592,-0.4,1.98
+H3_blur_p10_repo,H3_Frequency,H3: GaussianBlur p=1.0 (repo),91.3,0.8987,2.11,95.78,0.9583,-0.53,2.64
+H3_blur_strong,H3_Frequency,H3: Heavy Blur (σ=2.5–4.0),88.01,0.8723,-1.19,95.52,0.9552,-0.79,-0.4
+H3_sharpen,H3_Frequency,H3: AdjustSharpness (HF boost),91.17,0.9035,1.98,96.44,0.9645,0.13,1.84
+H4_crop_008,H4_Crop,"H4: Crop (0.08, 1.0) [ImageNet]",89.46,0.8756,0.26,97.23,0.9721,0.92,-0.66
+H4_crop_040,H4_Crop,"H4: Crop (0.40, 1.0)",91.04,0.899,1.84,96.71,0.9671,0.4,1.45
+H4_crop_090,H4_Crop,"H4: Crop (0.90, 1.0)",90.38,0.8904,1.19,96.18,0.962,-0.13,1.32
+H4_letterbox,H4_Crop,H4: Letterbox Square Pad,89.72,0.8827,0.53,96.84,0.9684,0.53,0.0
+H5_bg_only_train,H5_Background,H5: Background-only (no object!),84.58,0.8355,-4.61,85.77,0.8586,-10.54,5.93
+H5_fg_only_train,H5_Background,H5: Foreground-only (no border),86.17,0.8405,-3.03,92.23,0.9225,-4.08,1.05
+H6_cbam_l3,H6_Attention,H6: CBAM (Layer 3),91.44,0.9069,2.24,96.44,0.9645,0.13,2.11
+H6_cbam_l4,H6_Attention,H6: CBAM (Layer 4),91.96,0.9133,2.77,96.18,0.9619,-0.13,2.9
+H6_smm_l3,H6_Attention,H6: SMM (Layer 3),89.86,0.8927,0.66,96.84,0.9684,0.53,0.13
+H6_smm_l4,H6_Attention,H6: SMM (Layer 4),91.04,0.8986,1.84,96.84,0.9684,0.53,1.32

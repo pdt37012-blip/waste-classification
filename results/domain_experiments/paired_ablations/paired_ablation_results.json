@@ -1,0 +1,407 @@
+{
+  "BASE": {
+    "group": "BASE",
+    "label": "BASE (RGB, No Blur, Crop 0.7, HFlip+Rot15)",
+    "cfg_name": "BASE",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.8919631093544137,
+      "best_val_macro_f1": 0.8754016888103053,
+      "elapsed_sec": 124.20859829999972,
+      "val_vflip_acc": 0.8445322793148881,
+      "val_fg_only_acc": 0.45586297760210803,
+      "val_bg_only_acc": 0.4598155467720685
+    },
+    "general": {
+      "best_val_acc": 0.9631093544137023,
+      "best_val_macro_f1": 0.963336581339547,
+      "elapsed_sec": 123.9101296000008,
+      "val_vflip_acc": 0.7430830039525692,
+      "val_fg_only_acc": 0.8682476943346509,
+      "val_bg_only_acc": 0.5151515151515151
+    }
+  },
+  "H1_vflip": {
+    "group": "H1_Orientation",
+    "label": "H1: + VerticalFlip",
+    "cfg_name": "H1_vflip",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.9104084321475626,
+      "best_val_macro_f1": 0.8955675606122049,
+      "elapsed_sec": 124.60716749999847,
+      "val_vflip_acc": 0.9104084321475626,
+      "val_fg_only_acc": 0.4624505928853755,
+      "val_bg_only_acc": 0.42292490118577075
+    },
+    "general": {
+      "best_val_acc": 0.9591567852437418,
+      "best_val_macro_f1": 0.9590225416373971,
+      "elapsed_sec": 126.41388300000108,
+      "val_vflip_acc": 0.8787878787878788,
+      "val_fg_only_acc": 0.8115942028985508,
+      "val_bg_only_acc": 0.5362318840579711
+    }
+  },
+  "H1_rot90": {
+    "group": "H1_Orientation",
+    "label": "H1: + VFlip + Rot(90°×k)",
+    "cfg_name": "H1_rot90",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.9235836627140975,
+      "best_val_macro_f1": 0.9132858072948866,
+      "elapsed_sec": 130.74371229999997,
+      "val_vflip_acc": 0.9156785243741765,
+      "val_fg_only_acc": 0.4888010540184453,
+      "val_bg_only_acc": 0.4308300395256917
+    },
+    "general": {
+      "best_val_acc": 0.9512516469038208,
+      "best_val_macro_f1": 0.9511552915983468,
+      "elapsed_sec": 131.75273440000092,
+      "val_vflip_acc": 0.849802371541502,
+      "val_fg_only_acc": 0.839262187088274,
+      "val_bg_only_acc": 0.5138339920948617
+    }
+  },
+  "H1_rot180": {
+    "group": "H1_Orientation",
+    "label": "H1: + VFlip + Rot(±180°)",
+    "cfg_name": "H1_rot180",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.8880105401844532,
+      "best_val_macro_f1": 0.8765587373995968,
+      "elapsed_sec": 123.85174360000019,
+      "val_vflip_acc": 0.8906455862977603,
+      "val_fg_only_acc": 0.4176548089591568,
+      "val_bg_only_acc": 0.4769433465085639
+    },
+    "general": {
+      "best_val_acc": 0.9314888010540184,
+      "best_val_macro_f1": 0.9311399287154366,
+      "elapsed_sec": 130.4001685000003,
+      "val_vflip_acc": 0.8208168642951251,
+      "val_fg_only_acc": 0.7733860342555995,
+      "val_bg_only_acc": 0.45718050065876153
+    }
+  },
+  "H2_grayscale": {
+    "group": "H2_Color",
+    "label": "H2: Grayscale (no RGB)",
+    "cfg_name": "H2_grayscale",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.8642951251646904,
+      "best_val_macro_f1": 0.8439437939343556,
+      "elapsed_sec": 135.02620749999915
+    },
+    "general": {
+      "best_val_acc": 0.9314888010540184,
+      "best_val_macro_f1": 0.9316148653461328,
+      "elapsed_sec": 146.60569269999905
+    }
+  },
+  "H2_hue_sat_strong": {
+    "group": "H2_Color",
+    "label": "H2: Strong Hue/Sat Jitter",
+    "cfg_name": "H2_hue_sat_strong",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.8787878787878788,
+      "best_val_macro_f1": 0.8590894074199512,
+      "elapsed_sec": 213.64252399999896
+    },
+    "general": {
+      "best_val_acc": 0.9578392621870883,
+      "best_val_macro_f1": 0.957992687769765,
+      "elapsed_sec": 229.61383589999969
+    }
+  },
+  "H2_bright_contrast": {
+    "group": "H2_Color",
+    "label": "H2: Lighting Only (B/C)",
+    "cfg_name": "H2_bright_contrast",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.9038208168642952,
+      "best_val_macro_f1": 0.891559930322126,
+      "elapsed_sec": 169.33782070000052
+    },
+    "general": {
+      "best_val_acc": 0.9670619235836627,
+      "best_val_macro_f1": 0.9671231067256257,
+      "elapsed_sec": 175.3485254999996
+    }
+  },
+  "H3_blur_p02": {
+    "group": "H3_Frequency",
+    "label": "H3: GaussianBlur p=0.2",
+    "cfg_name": "H3_blur_p02",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.9077733860342556,
+      "best_val_macro_f1": 0.8909233500414113,
+      "elapsed_sec": 151.82099019999987
+    },
+    "general": {
+      "best_val_acc": 0.9591567852437418,
+      "best_val_macro_f1": 0.9592123465426586,
+      "elapsed_sec": 181.94930399999976
+    }
+  },
+  "H3_blur_p10_repo": {
+    "group": "H3_Frequency",
+    "label": "H3: GaussianBlur p=1.0 (repo)",
+    "cfg_name": "H3_blur_p10_repo",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.9130434782608695,
+      "best_val_macro_f1": 0.8987301250673166,
+      "elapsed_sec": 202.71927119999964
+    },
+    "general": {
+      "best_val_acc": 0.9578392621870883,
+      "best_val_macro_f1": 0.9582867092557725,
+      "elapsed_sec": 196.33203959999992
+    }
+  },
+  "H3_blur_strong": {
+    "group": "H3_Frequency",
+    "label": "H3: Heavy Blur (σ=2.5–4.0)",
+    "cfg_name": "H3_blur_strong",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.8801054018445322,
+      "best_val_macro_f1": 0.8723312620829122,
+      "elapsed_sec": 206.46556030000283
+    },
+    "general": {
+      "best_val_acc": 0.9552042160737813,
+      "best_val_macro_f1": 0.9552205642592222,
+      "elapsed_sec": 203.23668890000044
+    }
+  },
+  "H3_sharpen": {
+    "group": "H3_Frequency",
+    "label": "H3: AdjustSharpness (HF boost)",
+    "cfg_name": "H3_sharpen",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.9117259552042161,
+      "best_val_macro_f1": 0.903460504857351,
+      "elapsed_sec": 137.09468460000062
+    },
+    "general": {
+      "best_val_acc": 0.9644268774703557,
+      "best_val_macro_f1": 0.9644715682874018,
+      "elapsed_sec": 140.58944490000067
+    }
+  },
+  "H4_crop_008": {
+    "group": "H4_Crop",
+    "label": "H4: Crop (0.08, 1.0) [ImageNet]",
+    "cfg_name": "H4_crop_008",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.8945981554677207,
+      "best_val_macro_f1": 0.8756049141285994,
+      "elapsed_sec": 109.89283269999942
+    },
+    "general": {
+      "best_val_acc": 0.9723320158102767,
+      "best_val_macro_f1": 0.9721392816242332,
+      "elapsed_sec": 109.43062629999986
+    }
+  },
+  "H4_crop_040": {
+    "group": "H4_Crop",
+    "label": "H4: Crop (0.40, 1.0)",
+    "cfg_name": "H4_crop_040",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.9104084321475626,
+      "best_val_macro_f1": 0.8990401419401376,
+      "elapsed_sec": 113.15679950000049
+    },
+    "general": {
+      "best_val_acc": 0.9670619235836627,
+      "best_val_macro_f1": 0.9670709813679844,
+      "elapsed_sec": 111.73213079999914
+    }
+  },
+  "H4_crop_090": {
+    "group": "H4_Crop",
+    "label": "H4: Crop (0.90, 1.0)",
+    "cfg_name": "H4_crop_090",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.9038208168642952,
+      "best_val_macro_f1": 0.8903879271470755,
+      "elapsed_sec": 122.38764120000269
+    },
+    "general": {
+      "best_val_acc": 0.9617918313570487,
+      "best_val_macro_f1": 0.9619742591459829,
+      "elapsed_sec": 121.129415899999
+    }
+  },
+  "H4_letterbox": {
+    "group": "H4_Crop",
+    "label": "H4: Letterbox Square Pad",
+    "cfg_name": "H4_letterbox",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.8972332015810277,
+      "best_val_macro_f1": 0.8827438523086998,
+      "elapsed_sec": 127.19600209999771
+    },
+    "general": {
+      "best_val_acc": 0.9683794466403162,
+      "best_val_macro_f1": 0.9684350425958463,
+      "elapsed_sec": 128.52478619999965
+    }
+  },
+  "H5_bg_only_train": {
+    "group": "H5_Background",
+    "label": "H5: Background-only (no object!)",
+    "cfg_name": "H5_bg_only_train",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.8458498023715415,
+      "best_val_macro_f1": 0.8355119120211923,
+      "elapsed_sec": 128.20717050000167
+    },
+    "general": {
+      "best_val_acc": 0.857707509881423,
+      "best_val_macro_f1": 0.8585724381996741,
+      "elapsed_sec": 129.3852783000002
+    }
+  },
+  "H5_fg_only_train": {
+    "group": "H5_Background",
+    "label": "H5: Foreground-only (no border)",
+    "cfg_name": "H5_fg_only_train",
+    "model_name": "resnet18_fine_tune",
+    "attention_layer": null,
+    "waste": {
+      "best_val_acc": 0.8616600790513834,
+      "best_val_macro_f1": 0.840507489682508,
+      "elapsed_sec": 131.0302042000003
+    },
+    "general": {
+      "best_val_acc": 0.922266139657444,
+      "best_val_macro_f1": 0.9224500126475571,
+      "elapsed_sec": 129.30687509999916
+    }
+  },
+  "H6_cbam_l3": {
+    "group": "H6_Attention",
+    "label": "H6: CBAM (Layer 3)",
+    "cfg_name": "BASE",
+    "model_name": "resnet18_cbam",
+    "attention_layer": 3,
+    "waste": {
+      "best_val_acc": 0.9143610013175231,
+      "best_val_macro_f1": 0.9069151169164312,
+      "elapsed_sec": 125.84480629999962,
+      "val_vflip_acc": 0.8432147562582345,
+      "val_fg_only_acc": 0.4321475625823452,
+      "val_bg_only_acc": 0.41238471673254284
+    },
+    "general": {
+      "best_val_acc": 0.9644268774703557,
+      "best_val_macro_f1": 0.9644911420969672,
+      "elapsed_sec": 124.45917470000131,
+      "val_vflip_acc": 0.8010540184453228,
+      "val_fg_only_acc": 0.8919631093544137,
+      "val_bg_only_acc": 0.5019762845849802
+    }
+  },
+  "H6_cbam_l4": {
+    "group": "H6_Attention",
+    "label": "H6: CBAM (Layer 4)",
+    "cfg_name": "BASE",
+    "model_name": "resnet18_cbam",
+    "attention_layer": 4,
+    "waste": {
+      "best_val_acc": 0.919631093544137,
+      "best_val_macro_f1": 0.9132547499395051,
+      "elapsed_sec": 123.52313950000098,
+      "val_vflip_acc": 0.8669301712779973,
+      "val_fg_only_acc": 0.616600790513834,
+      "val_bg_only_acc": 0.49407114624505927
+    },
+    "general": {
+      "best_val_acc": 0.9617918313570487,
+      "best_val_macro_f1": 0.9618882627839521,
+      "elapsed_sec": 122.81431069999962,
+      "val_vflip_acc": 0.6982872200263505,
+      "val_fg_only_acc": 0.8484848484848485,
+      "val_bg_only_acc": 0.466403162055336
+    }
+  },
+  "H6_smm_l3": {
+    "group": "H6_Attention",
+    "label": "H6: SMM (Layer 3)",
+    "cfg_name": "BASE",
+    "model_name": "resnet18_smm",
+    "attention_layer": 3,
+    "waste": {
+      "best_val_acc": 0.8985507246376812,
+      "best_val_macro_f1": 0.8926640153444111,
+      "elapsed_sec": 122.84935109999788,
+      "val_vflip_acc": 0.8287220026350461,
+      "val_fg_only_acc": 0.3201581027667984,
+      "val_bg_only_acc": 0.45718050065876153
+    },
+    "general": {
+      "best_val_acc": 0.9683794466403162,
+      "best_val_macro_f1": 0.9683734177768272,
+      "elapsed_sec": 123.10678719999851,
+      "val_vflip_acc": 0.6824769433465085,
+      "val_fg_only_acc": 0.8247694334650857,
+      "val_bg_only_acc": 0.5191040843214756
+    }
+  },
+  "H6_smm_l4": {
+    "group": "H6_Attention",
+    "label": "H6: SMM (Layer 4)",
+    "cfg_name": "BASE",
+    "model_name": "resnet18_smm",
+    "attention_layer": 4,
+    "waste": {
+      "best_val_acc": 0.9104084321475626,
+      "best_val_macro_f1": 0.8986134209450181,
+      "elapsed_sec": 122.15598429999955,
+      "val_vflip_acc": 0.8629776021080369,
+      "val_fg_only_acc": 0.48221343873517786,
+      "val_bg_only_acc": 0.43741765480895917
+    },
+    "general": {
+      "best_val_acc": 0.9683794466403162,
+      "best_val_macro_f1": 0.9684248415573716,
+      "elapsed_sec": 122.62364870000238,
+      "val_vflip_acc": 0.7760210803689065,
+      "val_fg_only_acc": 0.857707509881423,
+      "val_bg_only_acc": 0.5322793148880105
+    }
+  }
+}

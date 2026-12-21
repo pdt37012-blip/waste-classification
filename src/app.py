@@ -71,14 +71,14 @@ UI_CONFIG: dict[str, Any] = {
     "project": {
         "name": "EcoSort AI",
         "tagline": "Phân loại rác bằng trí tuệ nhân tạo",
-        "heroEyebrow": "Đồ án MAT3508 · VNU-HUS",
+        "heroEyebrow": "Đồ án MAT3562 · VNU-HUS",
         "heroTitle": "Mỗi ngày, hàng nghìn tấn rác bị chôn lấp chỉ vì phân loại sai.",
         "heroDescription": (
             "Phần lớn rác sinh hoạt có thể tái chế, "
             "nhưng người dùng thường không chắc một món đồ nên bỏ vào thùng nào. "
             "EcoSort AI nhận diện loại rác từ một bức ảnh và gợi ý cách xử lý đúng chỉ trong vài giây."
         ),
-        "footer": "© 2026 EcoSort AI · Đồ án cuối kỳ MAT3508 – Trường ĐH Khoa học Tự nhiên, ĐHQGHN",
+        "footer": "© 2026 EcoSort AI · Đồ án cuối kỳ MAT3562 – Trường ĐH Khoa học Tự nhiên, ĐHQGHN",
     },
     "api": {
         # "auto" = có máy chủ thì gọi thật, không thì giả lập; "mock" = luôn giả lập; "real" = luôn gọi thật
@@ -238,10 +238,6 @@ MODEL_REGISTRY: dict[str, dict[str, Any]] = {
     for model_id in SUPPORTED_MODELS
 }
 
-PREFERRED_STAGE2_RUNS = {
-    "resnet18_cbam": "resnet18_finetune_cbam_layer4_stage2_06122026_140203",
-}
-
 _model_cache: dict[tuple[str, int], tuple[nn.Module, tuple[str, ...], Compose, dict[str, Any]]] = {}
 _model_lock = threading.Lock()
 _infer_lock = threading.Lock()
@@ -279,22 +275,21 @@ def _model_title(model_id: str) -> str:
 
 
 def _search_local_checkpoint(model_id: str) -> Path | None:
-    """Ưu tiên checkpoint stage 2, rồi mới dùng checkpoint mới nhất còn lại."""
+    """Ưu tiên checkpoint tốt nhất của stage 2, nếu thiếu thì dùng stage 1."""
     entry = MODEL_REGISTRY.get(model_id)
     if entry is None or not MODEL_DIR.is_dir():
         return None
 
-    preferred_run = PREFERRED_STAGE2_RUNS.get(model_id)
-    if preferred_run:
+    for stage in (2, 1):
         for pattern in entry["files"]:
-            preferred_path = MODEL_DIR / preferred_run / pattern
-            if preferred_path.is_file():
-                return preferred_path
-
-    for pattern in entry["files"]:
-        matches = [path for path in MODEL_DIR.rglob(pattern) if path.is_file()]
-        if matches:
-            return max(matches, key=lambda path: path.stat().st_mtime_ns)
+            matches = [path for path in MODEL_DIR.rglob(pattern) if path.is_file()]
+            stage_matches = [
+                path
+                for path in matches
+                if f"stage{stage}" in path.parent.name.lower().split("_")
+            ]
+            if stage_matches:
+                return max(stage_matches, key=lambda path: path.stat().st_mtime_ns)
     return None
 
 
@@ -1641,7 +1636,7 @@ a { color: inherit; }
 
       <div class="hero__body container" id="main-content">
         <div class="hero__copy">
-          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span><span data-bind="project.heroEyebrow">Đồ án MAT3508</span></p>
+          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span><span data-bind="project.heroEyebrow">Đồ án MAT3562</span></p>
           <!-- [TIÊU ĐỀ NÊU VẤN ĐỀ] – sửa trong js/config.js -->
           <h1 class="hero__title" data-bind="project.heroTitle">Tiêu đề nêu vấn đề</h1>
           <!-- [NỘI DUNG NÊU VẤN ĐỀ] – sửa trong js/config.js -->

@@ -1,5 +1,5 @@
 # =====================================================================
-# 1. MÔI TRƯỜNG ẢO & HỆ ĐIỀU HÀNH
+# 1. MÔI TRƯỜNG ẢO, TEST CACHE & HỆ ĐIỀU HÀNH
 # =====================================================================
 .venv/
 venv/
@@ -8,6 +8,7 @@ ENV/
 build/
 dist/
 *.egg-info/
+.pytest_cache/
 
 # Hệ điều hành & IDE
 .vscode/
@@ -18,6 +19,7 @@ dist/
 Thumbs.db
 desktop.ini
 *.exe
+~$*
 
 # =====================================================================
 # 2. PYTHON CACHE & LOGS
@@ -32,19 +34,20 @@ __pycache__/
 */.ipynb_checkpoints/*
 
 # =====================================================================
-# 3. DỮ LIỆU (DATASET)
+# 3. DỮ LIỆU (DATASET) & CHỨNG CHỈ TỰ KÝ
 # =====================================================================
-# Chặn toàn bộ ảnh gốc và dữ liệu xử lý nặng
+# Chặn toàn bộ ảnh gốc, nguồn tải ngoài và tập kiểm thử sinh tự động nặng
 data/raw/
 data/processed/
+data/external_sources/
+data/eval_sets/
 
-# Giữ lại các file phân chia train/val (train.txt, val.txt, split_meta.json)
-# Nếu bạn muốn lưu danh sách chia cố định lên Git thì KHÔNG ignore data/splits/
+# Chứng chỉ TLS tự ký do EcoSort AI (--https) tự sinh
+src/certs/
 
 # =====================================================================
 # 4. TRỌNG SỐ MÔ HÌNH (CHECKPOINTS / WEIGHTS)
 # =====================================================================
-# Chặn các file checkpoint nặng (>100MB Git sẽ chặn hoặc làm phình repo)
 *.pt
 *.pth
 *.pwf
@@ -60,21 +63,36 @@ models/*
 # =====================================================================
 # 5. KẾT QUẢ SINH RA KHI TRAIN & EVALUATE (RESULTS)
 # =====================================================================
-# Bỏ qua ảnh và file log nặng, chỉ giữ lại khung thư mục
 results/gradcam/*
 results/confusion_matrix/*
 !results/**/.gitkeep
 !results/.gitkeep
 
 # =====================================================================
-# 6. FILE RÁC KHI BIÊN DỊCH BÁO CÁO LATEX (REPORT)
+# 6. FILE RÁC KHI BIÊN DỊCH BÁO CÁO LATEX & SLIDES
 # =====================================================================
-report/*.aux
-report/*.bbl
-report/*.blg
-report/*.log
-report/*.out
-report/*.toc
-report/*.synctex.gz
-report/*.fdb_latexmk
-report/*.fls
+report/**/*.aux
+report/**/*.bbl
+report/**/*.blg
+report/**/*.log
+report/**/*.out
+report/**/*.toc
+report/**/*.lof
+report/**/*.lot
+report/**/*.synctex.gz
+report/**/*.fdb_latexmk
+report/**/*.fls
+
+slides/*.aux
+slides/*.bbl
+slides/*.blg
+slides/*.log
+slides/*.out
+slides/*.toc
+slides/*.lof
+slides/*.lot
+slides/*.nav
+slides/*.snm
+slides/*.synctex.gz
+slides/*.fdb_latexmk
+slides/*.fls

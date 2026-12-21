@@ -1,0 +1,330 @@
+{
+  "TrashNet (S1)": {
+    "specular_ratio": {
+      "waste_mean": 0.11201134717182215,
+      "waste_median": 0.0574188232421875,
+      "general_mean": 0.06825407240125868,
+      "general_median": 0.03227996826171875,
+      "ks_stat": 0.17040460979581612,
+      "p_value": 8.209557580792669e-12
+    },
+    "mean_saturation": {
+      "waste_mean": 0.1824854528709927,
+      "waste_median": 0.16790156066417694,
+      "general_mean": 0.3092144876212276,
+      "general_median": 0.2898099571466446,
+      "ks_stat": 0.42045471627207814,
+      "p_value": 2.412375961262647e-71
+    },
+    "colorfulness": {
+      "waste_mean": 0.10019225377606264,
+      "waste_median": 0.08866517245769501,
+      "general_mean": 0.16485293465588863,
+      "general_median": 0.15262514352798462,
+      "ks_stat": 0.37985218589502695,
+      "p_value": 5.814687971206012e-58
+    },
+    "edge_density": {
+      "waste_mean": 0.04818345406412944,
+      "waste_median": 0.0388031005859375,
+      "general_mean": 0.1320988294813368,
+      "general_median": 0.12845611572265625,
+      "ks_stat": 0.6140936991106101,
+      "p_value": 5.952407242249244e-158
+    },
+    "laplacian_var": {
+      "waste_mean": 0.00746539334776804,
+      "waste_median": 0.00435433816164732,
+      "general_mean": 0.021250000066227383,
+      "general_median": 0.017345719039440155,
+      "ks_stat": 0.4908455467869222,
+      "p_value": 3.097555591378684e-98
+    },
+    "hf_energy_ratio": {
+      "waste_mean": 0.036702139419070114,
+      "waste_median": 0.0294214285771166,
+      "general_mean": 0.06479707054255103,
+      "general_median": 0.054320821425067584,
+      "ks_stat": 0.3544632343730427,
+      "p_value": 2.2293366543456e-50
+    },
+    "border_rgb_std": {
+      "waste_mean": 0.1542439680995909,
+      "waste_median": 0.15312708914279938,
+      "general_mean": 0.2134945763895909,
+      "general_median": 0.21773318946361542,
+      "ks_stat": 0.3612401352874859,
+      "p_value": 2.394689671109097e-52
+    },
+    "bg_fg_std_ratio": {
+      "waste_mean": 0.8824275701027368,
+      "waste_median": 0.8751380562159062,
+      "general_mean": 0.9262440038082689,
+      "general_median": 0.9410715982359446,
+      "ks_stat": 0.13443818113491168,
+      "p_value": 1.640804970056539e-07
+    },
+    "top_bot_color_diff": {
+      "waste_mean": 0.22035796283413536,
+      "waste_median": 0.18239572644233704,
+      "general_mean": 0.32843326426363395,
+      "general_median": 0.26316919922828674,
+      "ks_stat": 0.1813541275209821,
+      "p_value": 2.515651732545427e-13
+    },
+    "top_bot_lum_diff": {
+      "waste_mean": 0.04435285000212432,
+      "waste_median": 0.049359023571014404,
+      "general_mean": 0.08234721990923087,
+      "general_median": 0.06586932390928268,
+      "ks_stat": 0.1397269197043718,
+      "p_value": 4.434330973931506e-08
+    }
+  },
+  "Waste V3 (All)": {
+    "specular_ratio": {
+      "waste_mean": 0.2645295884874132,
+      "waste_median": 0.16507720947265625,
+      "general_mean": 0.06825407240125868,
+      "general_median": 0.03227996826171875,
+      "ks_stat": 0.3988888888888889,
+      "p_value": 2.4157286605726622e-64
+    },
+    "mean_saturation": {
+      "waste_mean": 0.1628078145857181,
+      "waste_median": 0.14126860350370407,
+      "general_mean": 0.3092144876212276,
+      "general_median": 0.2898099571466446,
+      "ks_stat": 0.43666666666666665,
+      "p_value": 1.7682320300364266e-77
+    },
+    "colorfulness": {
+      "waste_mean": 0.13573570516363057,
+      "waste_median": 0.11707553267478943,
+      "general_mean": 0.16485293465588863,
+      "general_median": 0.15262514352798462,
+      "ks_stat": 0.2088888888888889,
+      "p_value": 1.3465973593714949e-17
+    },
+    "edge_density": {
+      "waste_mean": 0.09212134467230902,
+      "waste_median": 0.07154083251953125,
+      "general_mean": 0.1320988294813368,
+      "general_median": 0.12845611572265625,
+      "ks_stat": 0.32222222222222224,
+      "p_value": 1.0215470318863518e-41
+    },
+    "laplacian_var": {
+      "waste_mean": 0.02814225307680317,
+      "waste_median": 0.019565686583518982,
+      "general_mean": 0.021250000066227383,
+      "general_median": 0.017345719039440155,
+      "ks_stat": 0.10444444444444445,
+      "p_value": 0.00010760144657587193
+    },
+    "hf_energy_ratio": {
+      "waste_mean": 0.061844988549492115,
+      "waste_median": 0.04084879358454031,
+      "general_mean": 0.06479707054255103,
+      "general_median": 0.054320821425067584,
+      "ks_stat": 0.18888888888888888,
+      "p_value": 1.901530037934993e-14
+    },
+    "border_rgb_std": {
+      "waste_mean": 0.2417602290417724,
+      "waste_median": 0.24761886149644852,
+      "general_mean": 0.2134945763895909,
+      "general_median": 0.21773318946361542,
+      "ks_stat": 0.23666666666666666,
+      "p_value": 1.62803039484845e-22
+    },
+    "bg_fg_std_ratio": {
+      "waste_mean": 1.0622894125464806,
+      "waste_median": 0.9799819458322065,
+      "general_mean": 0.9262440038082689,
+      "general_median": 0.9410715982359446,
+      "ks_stat": 0.22333333333333333,
+      "p_value": 4.479906937948944e-20
+    },
+    "top_bot_color_diff": {
+      "waste_mean": 0.13684603632739809,
+      "waste_median": 0.10362885519862175,
+      "general_mean": 0.32843326426363395,
+      "general_median": 0.26316919922828674,
+      "ks_stat": 0.3977777777777778,
+      "p_value": 5.6114435122896346e-64
+    },
+    "top_bot_lum_diff": {
+      "waste_mean": 0.025584500447536507,
+      "waste_median": 0.017285704612731934,
+      "general_mean": 0.08234721990923087,
+      "general_median": 0.06586932390928268,
+      "ks_stat": 0.25333333333333335,
+      "p_value": 9.018387659666226e-26
+    }
+  },
+  "V3: realwaste_uci": {
+    "specular_ratio": {
+      "waste_mean": 0.012671051025390625,
+      "waste_median": 0.00604248046875,
+      "general_mean": 0.06825407240125868,
+      "general_median": 0.03227996826171875,
+      "ks_stat": 0.39466666666666667,
+      "p_value": 3.0432248419606626e-45
+    },
+    "mean_saturation": {
+      "waste_mean": 0.1540839885659516,
+      "waste_median": 0.1405118852853775,
+      "general_mean": 0.3092144876212276,
+      "general_median": 0.2898099571466446,
+      "ks_stat": 0.504,
+      "p_value": 6.607453217073184e-75
+    },
+    "colorfulness": {
+      "waste_mean": 0.09268312588334084,
+      "waste_median": 0.08562816679477692,
+      "general_mean": 0.16485293465588863,
+      "general_median": 0.15262514352798462,
+      "ks_stat": 0.4275555555555556,
+      "p_value": 2.7477885072357963e-53
+    },
+    "edge_density": {
+      "waste_mean": 0.11649032592773438,
+      "waste_median": 0.08722686767578125,
+      "general_mean": 0.1320988294813368,
+      "general_median": 0.12845611572265625,
+      "ks_stat": 0.23644444444444446,
+      "p_value": 3.0098523888207213e-16
+    },
+    "laplacian_var": {
+      "waste_mean": 0.03136862868396565,
+      "waste_median": 0.024202492088079453,
+      "general_mean": 0.021250000066227383,
+      "general_median": 0.017345719039440155,
+      "ks_stat": 0.20644444444444446,
+      "p_value": 1.816102712610097e-12
+    },
+    "hf_energy_ratio": {
+      "waste_mean": 0.11074338858009372,
+      "waste_median": 0.09128671036741828,
+      "general_mean": 0.06479707054255103,
+      "general_median": 0.054320821425067584,
+      "ks_stat": 0.32822222222222225,
+      "p_value": 3.665598742463279e-31
+    },
+    "border_rgb_std": {
+      "waste_mean": 0.10065655262768268,
+      "waste_median": 0.09589317813515663,
+      "general_mean": 0.2134945763895909,
+      "general_median": 0.21773318946361542,
+      "ks_stat": 0.7277777777777777,
+      "p_value": 4.896901124442513e-166
+    },
+    "bg_fg_std_ratio": {
+      "waste_mean": 0.5974174851333289,
+      "waste_median": 0.5615595043143788,
+      "general_mean": 0.9262440038082689,
+      "general_median": 0.9410715982359446,
+      "ks_stat": 0.576,
+      "p_value": 2.6317206602407822e-99
+    },
+    "top_bot_color_diff": {
+      "waste_mean": 0.1345562623697333,
+      "waste_median": 0.1184716485440731,
+      "general_mean": 0.32843326426363395,
+      "general_median": 0.26316919922828674,
+      "ks_stat": 0.4477777777777778,
+      "p_value": 1.3349154022168893e-58
+    },
+    "top_bot_lum_diff": {
+      "waste_mean": 0.03100082176923752,
+      "waste_median": 0.04270148277282715,
+      "general_mean": 0.08234721990923087,
+      "general_median": 0.06586932390928268,
+      "ks_stat": 0.28955555555555557,
+      "p_value": 2.972072983670856e-24
+    }
+  },
+  "V3: household_garbage": {
+    "specular_ratio": {
+      "waste_mean": 0.50386474609375,
+      "waste_median": 0.4942779541015625,
+      "general_mean": 0.06825407240125868,
+      "general_median": 0.03227996826171875,
+      "ks_stat": 0.858,
+      "p_value": 3.913987400985647e-246
+    },
+    "mean_saturation": {
+      "waste_mean": 0.15973147211852484,
+      "waste_median": 0.13415227830410004,
+      "general_mean": 0.3092144876212276,
+      "general_median": 0.2898099571466446,
+      "ks_stat": 0.4271111111111111,
+      "p_value": 3.5693265985208525e-53
+    },
+    "colorfulness": {
+      "waste_mean": 0.15709532408008817,
+      "waste_median": 0.14137384295463562,
+      "general_mean": 0.16485293465588863,
+      "general_median": 0.15262514352798462,
+      "ks_stat": 0.15911111111111112,
+      "p_value": 1.4401080591696715e-07
+    },
+    "edge_density": {
+      "waste_mean": 0.0853228759765625,
+      "waste_median": 0.07114410400390625,
+      "general_mean": 0.1320988294813368,
+      "general_median": 0.12845611572265625,
+      "ks_stat": 0.328,
+      "p_value": 4.04116231880153e-31
+    },
+    "laplacian_var": {
+      "waste_mean": 0.028637195093906484,
+      "waste_median": 0.018608102574944496,
+      "general_mean": 0.021250000066227383,
+      "general_median": 0.017345719039440155,
+      "ks_stat": 0.11777777777777777,
+      "p_value": 0.00024304933855233505
+    },
+    "hf_energy_ratio": {
+      "waste_mean": 0.06467533509648364,
+      "waste_median": 0.04637841378645437,
+      "general_mean": 0.06479707054255103,
+      "general_median": 0.054320821425067584,
+      "ks_stat": 0.11444444444444445,
+      "p_value": 0.00040149204762961047
+    },
+    "border_rgb_std": {
+      "waste_mean": 0.19745178334889352,
+      "waste_median": 0.1860278770327568,
+      "general_mean": 0.2134945763895909,
+      "general_median": 0.21773318946361542,
+      "ks_stat": 0.18711111111111112,
+      "p_value": 2.6106680580663504e-10
+    },
+    "bg_fg_std_ratio": {
+      "waste_mean": 0.798418131710209,
+      "waste_median": 0.8002619546012419,
+      "general_mean": 0.9262440038082689,
+      "general_median": 0.9410715982359446,
+      "ks_stat": 0.24822222222222223,
+      "p_value": 7.06474294477542e-18
+    },
+    "top_bot_color_diff": {
+      "waste_mean": 0.13669290512433507,
+      "waste_median": 0.10036599636077881,
+      "general_mean": 0.32843326426363395,
+      "general_median": 0.26316919922828674,
+      "ks_stat": 0.3877777777777778,
+      "p_value": 1.1926040207311927e-43
+    },
+    "top_bot_lum_diff": {
+      "waste_mean": 0.03262198603153229,
+      "waste_median": 0.02473512291908264,
+      "general_mean": 0.08234721990923087,
+      "general_median": 0.06586932390928268,
+      "ks_stat": 0.24266666666666667,
+      "p_value": 4.2458905565208877e-17
+    }
+  }
+}
