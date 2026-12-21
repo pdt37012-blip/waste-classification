@@ -2,46 +2,36 @@
 
 Đồ án học phần **Thị giác máy tính (MAT3562)** — Nhóm 38, Trường Đại học Khoa học Tự nhiên, ĐHQGHN (VNU-HUS).
 
-Hệ thống phân loại ảnh rác thải thành 6 nhóm vật liệu: `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`; tích hợp ba cơ chế Attention (**SMM**, **CBAM**, **ECA-Net**) với khởi tạo Identity ($2\sigma(0)=1{,}0$), trực quan hóa vùng chú ý **Grad-CAM**, thực nghiệm kiểm chứng đặc thù miền ảnh rác (`H1`–`H7`, `confusing_waste_v1`, *Temperature Scaling*) và ứng dụng web thời gian thực **EcoSort AI** (`src/app.py`).
+Hệ thống phân loại ảnh rác thải thành 6 nhóm vật liệu: `cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`; tích hợp ba cơ chế Attention (**SMM**, **CBAM**, **ECA-Net**) với khởi tạo Identity ($2\sigma(0)=1{,}0$), trực quan hóa vùng chú ý **Grad-CAM**, bộ thực nghiệm kiểm chứng đặc thù miền ảnh rác (`H1`–`H7`, `confusing_waste_v1`, *Temperature Scaling*) và ứng dụng web **EcoSort AI** ([src/app.py](src/app.py)).
 
-- **Báo cáo PDF:** [report/Bao_cao_Nhom38_MAT3562.pdf](report/Bao_cao_Nhom38_MAT3562.pdf)
-- **Ghi chú cuối:** [report/Ghi_chu_Nhom38_MAT3562_BW.docx](report/Ghi_chu_Nhom38_MAT3562_BW.docx)
-- **Slide thuyết trình:** [slides/slides.pdf](slides/slides.pdf)
-- **Ghi chú dữ liệu:** [report/data_preparation_report.md](report/data_preparation_report.md) · [src/data/README.md](src/data/README.md)
+- **Ghi chú dữ liệu:** [src/data/README.md](src/data/README.md)
+- **Tổng hợp kết quả:** [results/results_summary.md](results/results_summary.md)
 
 ---
 
-## 1. Cấu trúc thư mục
+## 1. Cấu trúc kho mã nguồn
 
 ```text
 waste-classification/
 ├── data/
-│   ├── splits/                         # Danh sách chia train/val/test tất định (seed=2826)
-│   ├── raw/                            # Dữ liệu gốc (không commit lên Git)
-│   ├── external_sources/               # Nguồn tải ngoài như Imagenette-6 (không commit)
-│   └── eval_sets/                      # Bộ confusing_waste_v1 sinh tự động (không commit)
-├── models/                             # Checkpoint .pt cục bộ (không commit lên Git)
+│   └── splits/                         # Danh sách chia train/val/test tất định (seed=2826)
 ├── notebooks/                          # Notebook huấn luyện trên Kaggle/Colab
-├── report/
-│   ├── Bao_cao_Nhom38_MAT3562.pdf      # Báo cáo PDF cuối cùng
-│   ├── main.tex                        # Mã nguồn LaTeX báo cáo chính
-│   ├── Ghi_chu_Nhom38_MAT3562_BW.docx  # Ghi chú giải trình bản cuối (Nhóm 38)
-│   ├── scripts/                        # Script thống kê Stage 2 & sinh biểu đồ báo cáo
-│   └── dataset_metadata/               # Manifest & báo cáo nguồn bộ dữ liệu
 ├── results/
 │   ├── results_summary.md              # Bảng tổng hợp độ chính xác chuẩn hóa
-│   └── domain_experiments/             # Kết quả JSON/CSV các thí nghiệm H1–H7 & calibration
-├── slides/                             # Mã nguồn LaTeX (slides.tex) và slide PDF
+│   ├── domain_experiments/             # Kết quả JSON/CSV/PNG thí nghiệm H1–H7 & calibration
+│   └── <run>/                          # Nhật ký huấn luyện, metrics, confusion matrix & Grad-CAM
 ├── src/
 │   ├── config.yml                      # Cấu hình tập trung (stage, seed, siêu tham số)
 │   ├── app.py                          # Ứng dụng web một tệp EcoSort AI (HTTP/HTTPS/Streamlit)
-│   ├── data/                           # Script xây dựng V3 & DataLoader/augmentation
+│   ├── weights/
+│   │   └── ecosort_stage2_best.pt      # Trọng số Stage 2 nén gọn tích hợp sẵn cho app.py (21,4 MB)
+│   ├── data/                           # Script xây dựng dữ liệu & DataLoader/augmentation
 │   ├── models/resnet18.py              # ResNet-18, AttentionBasicBlock, SMM, CBAM, ECA
 │   ├── training/                       # Vòng lặp train, warm-up 5 ep, ReduceLROnPlateau, EarlyStop
 │   ├── evaluation/                     # Độ đo phân loại, evaluate.py, run_analysis.py
 │   ├── explainability/gradcam.py       # Grad-CAM gắn hook tại layer4[-1]
 │   ├── experiments/                    # Thí nghiệm đối chứng miền rác vs tổng quát & calibration
-│   └── test/                           # Kiểm thử tự động (pytest & smoke test)
+│   └── test/                           # Kiểm thử tự động (pytest / unittest & smoke test)
 ├── requirements.txt
 └── README.md
 ```
@@ -63,7 +53,26 @@ Nếu sử dụng GPU NVIDIA, hãy cài `torch` và `torchvision` tương ứng 
 
 ---
 
-## 3. Chuẩn bị dữ liệu
+## 3. Chạy nhanh ứng dụng web EcoSort AI
+
+Ứng dụng [src/app.py](src/app.py) đã tích hợp sẵn trọng số Stage 2 tốt nhất tại [src/weights/ecosort_stage2_best.pt](src/weights/ecosort_stage2_best.pt) nên có thể **chạy ngay sau khi cài thư viện mà không cần tải dataset hay thư mục `models/`**.
+
+```powershell
+# Chế độ HTTP (tự mở trình duyệt tại http://127.0.0.1:8000)
+python src/app.py --port 8000 --open
+
+# Chế độ HTTPS tự ký để mở camera trên điện thoại cùng mạng Wi-Fi
+python src/app.py --host 0.0.0.0 --https --port 8443
+
+# Chế độ Streamlit
+python -m streamlit run src/app.py
+```
+
+Các điểm cuối REST API: `GET /api/health`, `GET /api/status?since=<N>`, `POST /api/predict` (trả xác suất 6 lớp, độ trễ ms và bản đồ nhiệt Grad-CAM Base64 PNG).
+
+---
+
+## 4. Chuẩn bị dữ liệu (để huấn luyện, đánh giá & chạy thực nghiệm)
 
 Đặt dữ liệu vào đúng cấu trúc 6 thư mục lớp bên trong `data/raw/`:
 
@@ -88,11 +97,9 @@ hf download garythung/trashnet dataset-resized.zip --repo-type dataset --local-d
 python -m zipfile -e data/external_sources/trashnet/dataset-resized.zip data/raw/trashnet
 ```
 
-> **Lưu ý giấy phép:** Stage 2 (`waste_merged_paper_trash_v3`) tổng hợp từ nhiều nguồn công khai; một số ảnh từ NexTech14 áp dụng giấy phép `CC BY-NC 4.0`. Xem chi tiết tại [report/data_preparation_report.md](report/data_preparation_report.md).
-
 ---
 
-## 4. Cấu hình, huấn luyện và đánh giá
+## 5. Kiểm thử, huấn luyện và đánh giá
 
 Tệp cấu hình tập trung là [src/config.yml](src/config.yml) (hỗ trợ 5 kiến trúc: `resnet18_scratch`, `resnet18_fine_tune`, `resnet18_smm`, `resnet18_eca`, `resnet18_cbam`).
 
@@ -105,22 +112,20 @@ python -m src.test.test
 python -m src.training.train --stage 1
 python -m src.training.train --stage 2
 
-# 3. Đánh giá checkpoint trên tập Test / Validation
+# 3. Đánh giá checkpoint trên tập có nhãn
 python -m src.evaluation.evaluate `
   --data-dir data/raw/waste_merged_paper_trash_v3 `
-  --checkpoint "models\<run-folder>\resnet18_cbam_best_model.pt"
+  --checkpoint "models\<run-folder>\<model>_best_model.pt"
 
 # 4. Sinh confusion matrix và bản đồ nhiệt Grad-CAM
 python -m src.evaluation.run_analysis
 ```
 
-Mỗi lượt huấn luyện chuẩn hóa dùng đầu vào `256×256`, SGD (`momentum=0.9`, `weight_decay=1e-4`), pha làm ấm **5 epoch đầu** cho `fc` + khối Attention (trừ `Scratch`), khởi tạo Identity (`2*sigmoid(0) = 1.0`), `ft_lr = 0.01`, `ReduceLROnPlateau(factor=0.1, patience=15)` và `EarlyStop(patience=40)`.
-
-*(Mặc định nhẹ trong `src/config.yml` để `image_size: 128`, `batch_size: 190` cho phép chạy thử nhanh; khi tái tạo kết quả báo cáo chính thức, chỉnh `image_size: 256`, `batch_size: 95`.)*
+Mặc định trong `src/config.yml` để `image_size: 128`, `batch_size: 190` cho phép chạy thử nhanh; khi tái tạo kết quả chuẩn hóa, chỉnh `image_size: 256`, `batch_size: 95`.
 
 ---
 
-## 5. Tổng hợp kết quả chuẩn hóa
+## 6. Tổng hợp kết quả chuẩn hóa
 
 | Giai đoạn | Mô hình (Layer) | Val Acc | Test Acc | Test/Val Macro-F1 |
 |---|---|---:|---:|---:|
@@ -141,26 +146,9 @@ Chi tiết toàn bộ run được ghi trong [results/results_summary.md](result
 
 ---
 
-## 6. Chạy ứng dụng web EcoSort AI
+## 7. Thực nghiệm miền ảnh rác (`H1`–`H7` & Calibration)
 
-Ứng dụng [src/app.py](src/app.py) chỉ nạp checkpoint cục bộ trong `models/`, **ưu tiên checkpoint Stage 2 mới nhất, nếu thiếu mới dùng Stage 1**, và tự suy luận tầng Attention (`layer3`/`layer4`) trực tiếp từ `state_dict`.
-
-```powershell
-# Chế độ HTTP (tự mở trình duyệt)
-python src/app.py --port 8000 --open
-
-# Chế độ HTTPS tự ký để mở camera trên điện thoại cùng mạng Wi-Fi
-python src/app.py --host 0.0.0.0 --https --port 8443
-
-# Chế độ Streamlit
-python -m streamlit run src/app.py
-```
-
-Các điểm cuối REST API: `GET /api/health`, `GET /api/status?since=<N>`, `POST /api/predict` (trả xác suất 6 lớp, độ trễ ms và bản đồ nhiệt Grad-CAM Base64 PNG).
-
----
-
-## 7. Thực nghiệm miền ảnh rác & biên dịch báo cáo
+Các script thí nghiệm dưới đây yêu cầu bộ ảnh rác (Stage 1 & Stage 2) và `Imagenette-6` đặt tại `data/external_sources/imagenette2-320/`:
 
 ```powershell
 # Phân tích đặc trưng vật lý ảnh (H7), đối chứng hai miền (H1–H6) và quét ft_lr
@@ -171,11 +159,6 @@ python -m src.experiments.run_ftlr_paired_check
 # Sinh bộ kiểm thử confusing_waste_v1 và đánh giá Temperature Scaling
 python -m src.experiments.build_confusing_dataset
 python -m src.experiments.eval_confusing_and_calibration
-
-# Biên dịch lại báo cáo PDF từ LaTeX
-cd report
-pdflatex -interaction=nonstopmode -jobname=Bao_cao_Nhom38_MAT3562 main.tex
-pdflatex -interaction=nonstopmode -jobname=Bao_cao_Nhom38_MAT3562 main.tex
 ```
 
 > Các kết quả có thể lệch nhẹ giữa phiên bản PyTorch, torchvision, CUDA/GPU và driver; `seed = 2826` đảm bảo tính tái lập của phép chia dữ liệu và giảm nhiễu ngẫu nhiên giữa các lần chạy.

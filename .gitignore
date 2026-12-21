@@ -73,30 +73,7 @@ results/confusion_matrix/*
 !results/.gitkeep
 
 # =====================================================================
-# 6. FILE RÁC KHI BIÊN DỊCH BÁO CÁO LATEX & SLIDES
+# 6. BÁO CÁO & SLIDES (CHỈ GIỮ CỤC BỘ, KHÔNG ĐẨY LÊN GITHUB)
 # =====================================================================
-report/**/*.aux
-report/**/*.bbl
-report/**/*.blg
-report/**/*.log
-report/**/*.out
-report/**/*.toc
-report/**/*.lof
-report/**/*.lot
-report/**/*.synctex.gz
-report/**/*.fdb_latexmk
-report/**/*.fls
-
-slides/*.aux
-slides/*.bbl
-slides/*.blg
-slides/*.log
-slides/*.out
-slides/*.toc
-slides/*.lof
-slides/*.lot
-slides/*.nav
-slides/*.snm
-slides/*.synctex.gz
-slides/*.fdb_latexmk
-slides/*.fls
+report/
+slides/
